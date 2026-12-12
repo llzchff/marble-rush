@@ -64,7 +64,8 @@
       s.connect(f); f.connect(g); g.connect(dest || this.master); s.start(t, Math.random()); s.stop(t + dur + 0.1);
     },
     // metallic ping: inharmonic partials of a struck steel rod
-    metal(freq, vel, bright, pan) {
+    metal(freq, vel, bright, pan, dk) {
+      dk = dk || 1;
       if (!this.on()) return;
       const now = this.ctx.currentTime;
       if (now - this.lastHit < 0.012) return;
@@ -77,7 +78,7 @@
       const parts = [1, 2.756, 5.404, 8.933];
       for (let i = 0; i < parts.length; i++) {
         const amp = (0.20 * v + 0.02) * Math.pow(bright * 0.55 + 0.25, i) / (i + 1);
-        this.tone('sine', freq * parts[i] * (1 + (Math.random() - 0.5) * 0.004), t, 0.001, Math.max(amp, 0.0002), 0.06 + 0.32 * v / (i + 1), dest);
+        this.tone('sine', freq * parts[i] * (1 + (Math.random() - 0.5) * 0.004), t, 0.001, Math.max(amp, 0.0002), (0.06 + 0.32 * v / (i + 1)) * dk, dest);
       }
       this.noise(t, 0.02, 0.05 * v + 0.005, 'highpass', 4000, 0.7, dest);
     },
@@ -165,14 +166,44 @@
       this.tone('triangle', 392, t, 0.01, 0.06, 0.25);
       this.tone('triangle', 311, t + 0.18, 0.01, 0.05, 0.45);
     },
+    // glass marble on glass marble: a bright, very short clack whose pitch and level follow the impact
     marbleClick(vel) {
       if (!this.on()) return;
       const now = this.ctx.currentTime;
-      if (now - (this._mc || 0) < 0.008) return; this._mc = now;
+      if (now - (this._mc || 0) < 0.009) return; this._mc = now;
       const v = clamp(vel, 0.05, 1);
-      const f = 2600 + Math.random() * 2200;
-      this.tone('sine', f, now, 0.0008, 0.05 * v, 0.03 + Math.random() * 0.03);
-      this.tone('sine', f * 1.71, now, 0.0008, 0.025 * v, 0.02);
+      const f = 2300 + Math.random() * 1600 + v * 1400;
+      this.tone('sine', f, now, 0.0006, 0.07 * v, 0.018 + 0.03 * v);
+      this.tone('sine', f * 2.32, now, 0.0006, 0.03 * v, 0.012);
+      this.noise(now, 0.008, 0.04 * v, 'highpass', 5000, 0.8);
+    },
+    // a marble drops through the insert slot: knock on the slot edge, then a rattle down the inside chute
+    slotDrop() {
+      if (!this.on()) return;
+      const t = this.ctx.currentTime;
+      if (t - (this._sd || 0) < 0.03) return; this._sd = t;
+      this.tone('sine', 3100 + Math.random() * 400, t, 0.0006, 0.05, 0.03);
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'triangle';
+      o.frequency.setValueAtTime(520, t + 0.03); o.frequency.exponentialRampToValueAtTime(190, t + 0.16);
+      this.env(g, t + 0.03, 0.002, 0.05, 0.12); o.connect(g); g.connect(this.master); o.start(t + 0.03); o.stop(t + 0.2);
+      for (let i = 0; i < 3; i++) this.tone('sine', 1700 + Math.random() * 900, t + 0.06 + i * 0.035, 0.0006, 0.018, 0.02);
+    },
+    gate(open) {
+      if (!this.on()) return;
+      const t = this.ctx.currentTime;
+      this.tone('square', open ? 760 : 520, t, 0.001, 0.025, 0.03);
+      this.noise(t, 0.03, 0.05, 'bandpass', open ? 2600 : 1800, 2);
+    },
+    // payout hopper: the motor hums and marbles clatter down the dispenser chute for `dur` seconds
+    hopper(dur, amount) {
+      if (!this.on()) return;
+      const c = this.ctx, t = c.currentTime;
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(92, t + 0.15);
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035 + 0.03 * amount, t + 0.08);
+      g.gain.setValueAtTime(0.035 + 0.03 * amount, t + dur); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.18);
+      o.connect(f); f.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.25);
+      this.roll(dur + 0.1, amount);
     },
     roll(dur, amount) {
       if (!this.on()) return;
@@ -188,7 +219,26 @@
     tick(v) { if (this.on()) { const t = this.ctx.currentTime; this.tone('sine', 1800 + v * 700, t, 0.001, 0.035 * (0.5 + v), 0.05); } },
     nearMiss() { if (this.on()) { const t = this.ctx.currentTime; this.tone('triangle', 660, t, 0.01, 0.05, 0.12); this.tone('triangle', 622, t + 0.12, 0.01, 0.05, 0.3); } },
     // continuous rolling whirr whose level follows the ball's speed
-    rollLoop(level) {
+    // the steel ball drops onto the channel floor: a deep knock through the cabinet
+    land(vel, pan) {
+      if (!this.on()) return;
+      const t = this.ctx.currentTime, v = clamp(vel, 0, 1);
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(150 + 60 * v, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.12);
+      this.env(g, t, 0.002, 0.12 + 0.25 * v, 0.14); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2);
+      this.noise(t, 0.06, 0.05 + 0.1 * v, 'lowpass', 1200, 0.8);
+      this.metal(560 + Math.random() * 50, v * 0.45, 0.35, pan, 1.3);
+    },
+    // a hard hit makes the cover glass buzz briefly
+    glass(vel) {
+      if (!this.on()) return;
+      const t = this.ctx.currentTime;
+      if (t - (this._gl || 0) < 0.08) return; this._gl = t;
+      this.noise(t, 0.05, 0.03 * vel, 'bandpass', 5200, 4);
+      this.tone('sine', 4100 + Math.random() * 300, t, 0.001, 0.012 * vel, 0.08);
+    },
+    rollLoop(level, scrub) {
+      scrub = scrub || 0;
       if (!this.ctx) return;
       if (!this._rl) {
         const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
@@ -198,8 +248,9 @@
         this._rl = { f, g };
       }
       const t = this.ctx.currentTime, lv = settings.sound ? level : 0;
-      this._rl.g.gain.setTargetAtTime(0.06 * lv, t, 0.05);
-      this._rl.f.frequency.setTargetAtTime(500 + 1300 * lv, t, 0.05);
+      const sc = settings.sound ? scrub : 0;
+      this._rl.g.gain.setTargetAtTime(0.055 * lv + 0.035 * sc * lv, t, 0.05);
+      this._rl.f.frequency.setTargetAtTime(380 + 1100 * lv + 1600 * sc, t, 0.05);
     },
     nudge() { if (this.on()) { const t = this.ctx.currentTime; this.tone('sawtooth', 70, t, 0.01, 0.1, 0.3); this.noise(t, 0.3, 0.06, 'lowpass', 300, 1); } },
     click() { if (this.on()) { const t = this.ctx.currentTime; this.tone('square', 1800, t, 0.001, 0.03, 0.03); this.noise(t, 0.02, 0.04, 'highpass', 3000, 1); } }
@@ -257,16 +308,24 @@
     const st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
     const topH = 100, deckH = 90;
     const availH = VH - st - sb - topH - deckH - 6;
-    const s = Math.max(0.3, Math.min((VW - 26) / CFG.W, availH / VIEW_H, 1.25));
+    // v5: the board leans back, so on screen it is foreshortened by FORE
+    const s = Math.max(0.3, Math.min((VW - 26) / CFG.W, availH / (VIEW_H * FORE), 1.25));
     L.s = s;
     L.fw = CFG.W * s; L.fh = VIEW_H * s;
     L.cw = Math.min(VW - 6, Math.max(L.fw + 26, Math.min(VW - 6, 460)));     // cabinet width
     L.cx = (VW - L.cw) / 2;
-    const totalH = topH + L.fh + deckH;
+    // board layer (drawn flat, then shown in perspective): margin M for the bezel
+    L.M = Math.round(14 * s + 6);
+    L.bw = L.fw + 2 * L.M; L.bh = L.fh + 2 * L.M;
+    const fhS = L.bh * (persY((L.M + L.fh) / L.bh) - persY(L.M / L.bh));
+    const totalH = topH + fhS + deckH;
     L.top = st + Math.max(0, (VH - st - sb - totalH) / 2);
     L.fx = (VW - L.fw) / 2; L.fy = L.top + topH;
+    L.lt = L.fy - L.bh * persY(L.M / L.bh);      // screen y of the board layer's top edge
+    L.bcx = VW / 2;                               // screen x of the board's centre line
+    L.fhS = fhS;
     L.topH = topH; L.deckH = deckH;
-    L.deckY = L.fy + L.fh;
+    L.deckY = L.fy + fhS;
     L.bottom = L.deckY + deckH;
     // buttons (CSS px)
     const cw = L.cw, x0 = L.cx;
@@ -289,6 +348,19 @@
 
   const wx = x => L.fx + x * L.s;
   const wy = y => L.fy + y * L.s;
+
+  // ---------- v5 perspective: the board is a plane leaning back from the player ----------
+  // A row at layer height v (0 = top edge, 1 = bottom edge) is drawn k(v) wide; rows are
+  // foreshortened by k², so the far (top) end looks narrower and shorter, as a tilted plane does.
+  const PERS_A = 0.11, PK0 = 1 - PERS_A;
+  const persK = v => PK0 + PERS_A * v;
+  const persY = v => (Math.pow(persK(v), 3) - PK0 * PK0 * PK0) / (3 * PERS_A);   // ∫0..v k²
+  const FORE = persY(1);
+  // world (mm) -> screen, for things drawn on top of the warped board
+  function px(x, y) { const ly = L.M + (y == null ? 500 : y) * L.s; return L.bcx + (L.M + x * L.s - L.bw / 2) * persK(ly / L.bh); }
+  function py(y) { return L.lt + L.bh * persY((L.M + y * L.s) / L.bh); }
+  // depth: things standing off the board are drawn shifted up the screen by height·VIEW_UP
+  const VIEW_UP = 0.42;
 
   // =====================================================================
   //  STATIC LAYER (pre-rendered once per resize)
@@ -315,8 +387,18 @@
     c.lineTo(wx(400), wy(VIEW_H)); c.lineTo(wx(0), wy(VIEW_H)); c.closePath();
   }
 
+  function mkLayer() { const c = document.createElement('canvas'); c.width = Math.ceil(L.bw * DPR); c.height = Math.ceil(L.bh * DPR); return c; }
+  let boardStaticCv = null;
+  // run fn with wx/wy pointing at the flat board layer instead of the screen
+  function inLayer(fn) {
+    const fx = L.fx, fy = L.fy; L.fx = L.M; L.fy = L.M;
+    try { fn(); } finally { L.fx = fx; L.fy = fy; }
+  }
+  // the board layer's outline on screen (for the recess behind it)
+  function layerCorner(lx, ly) { const v = ly / L.bh; return [L.bcx + (lx - L.bw / 2) * persK(v), L.lt + L.bh * persY(v)]; }
+
   function buildStatic() {
-    staticCv = mkCanvas(); glassCv = mkCanvas();
+    staticCv = mkCanvas(); boardStaticCv = mkLayer();
     const c = staticCv.getContext('2d');
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
     const s = L.s;
@@ -335,7 +417,6 @@
     c.fillStyle = body; c.fill();
     c.lineWidth = 2; c.strokeStyle = 'rgba(255,211,106,.55)'; c.stroke();
     c.restore();
-    // gold trim lines
     c.strokeStyle = 'rgba(255,211,106,.25)'; c.lineWidth = 1;
     roundRect(c, cx + 4, top + 4, cw - 8, bot - top - 8, 18); c.stroke();
 
@@ -343,6 +424,61 @@
     const mq = c.createLinearGradient(0, top, 0, top + L.topH);
     mq.addColorStop(0, '#2b1446'); mq.addColorStop(1, '#140a24');
     c.fillStyle = mq; roundRect(c, cx + 6, top + 6, cw - 12, L.topH - 10, 16); c.fill();
+
+    // --- v5: the recess the tilted board sits in. Its side walls show where the far
+    //     end of the board is narrower than the near end ---
+    {
+      const m = L.M * 0.55;
+      const [tlx, tly] = layerCorner(m, m), [trx] = layerCorner(L.bw - m, m);
+      const [blx, bly] = layerCorner(m, L.bh - m), [brx] = layerCorner(L.bw - m, L.bh - m);
+      c.save();
+      c.fillStyle = '#07040d';
+      c.beginPath(); c.moveTo(blx, tly - 4); c.lineTo(brx, tly - 4); c.lineTo(brx, bly); c.lineTo(blx, bly); c.closePath(); c.fill();
+      const wall = (x0, xTop, dir) => {
+        const g = c.createLinearGradient(x0, 0, xTop, 0);
+        g.addColorStop(0, dir < 0 ? '#2a1844' : '#1a0f2c'); g.addColorStop(1, '#0a0614');
+        c.fillStyle = g; c.beginPath(); c.moveTo(x0, tly - 4); c.lineTo(xTop, tly); c.lineTo(x0, bly); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(255,211,106,.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, tly - 4); c.lineTo(xTop, tly); c.stroke();
+      };
+      wall(blx, tlx, -1); wall(brx, trx, 1);
+      // top inner wall (the board's far edge sits lower than the bezel line)
+      const tg = c.createLinearGradient(0, tly - 10, 0, tly + 4);
+      tg.addColorStop(0, 'rgba(0,0,0,0)'); tg.addColorStop(1, 'rgba(0,0,0,.6)');
+      c.fillStyle = tg; c.fillRect(blx, tly - 10, brx - blx, 14);
+      c.restore();
+    }
+
+    inLayer(() => buildBoardLayer());
+    // the flat board artwork, shown in perspective once per resize (fine strips, smooth sampling)
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.imageSmoothingQuality = 'high';
+    const W = boardStaticCv.width, H = boardStaticCv.height, N = 360;
+    for (let j = 0; j < N; j++) {
+      const v0 = j / N, v1 = (j + 1) / N, k = persK((v0 + v1) / 2);
+      const y0 = (L.lt + L.bh * persY(v0)) * DPR, y1 = (L.lt + L.bh * persY(v1)) * DPR, dw = W * k;
+      c.drawImage(boardStaticCv, 0, v0 * H, W, (v1 - v0) * H, L.bcx * DPR - dw / 2, y0, dw, y1 - y0 + 0.6);
+    }
+    // the board outline on screen, for clipping the moving parts
+    const P = new Path2D();
+    for (let i = 0; i <= 48; i++) { const a = Math.PI + Math.PI * i / 48, x = 200 + Math.cos(a) * 200, y = 200 + Math.sin(a) * 200; if (i) P.lineTo(px(x, y), py(y)); else P.moveTo(px(x, y), py(y)); }
+    P.lineTo(px(400, VIEW_H), py(VIEW_H)); P.lineTo(px(0, VIEW_H), py(VIEW_H)); P.closePath();
+    L.clip = P;
+  }
+  // draw moving parts straight onto the screen: near world row yw the perspective is an affine map
+  // (x scaled by k, y by k², as in the static board), so each part is drawn with the map at its own row
+  let SHX = 0, SHY = 0;
+  function atY(c, yw, fn) {
+    const ly0 = L.M + yw * L.s, v0 = ly0 / L.bh, k = persK(v0), k2 = k * k;
+    const tx = L.bcx + SHX - k * L.bw / 2, ty = L.lt + SHY + L.bh * persY(v0) - k2 * ly0;
+    c.setTransform(DPR * k, 0, 0, DPR * k2, DPR * tx, DPR * ty);
+    inLayer(fn);
+  }
+
+  // flat board artwork, drawn once per resize into the board layer
+  function buildBoardLayer() {
+    const c = boardStaticCv.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const s = L.s, UP = VIEW_UP * s;
 
     // --- field frame (chrome bezel) ---
     c.save();
@@ -357,104 +493,124 @@
     c.save();
     boardPath(c); c.clip();
     const bb = c.createLinearGradient(0, L.fy, 0, L.fy + L.fh);
-    bb.addColorStop(0, '#120a3a'); bb.addColorStop(0.45, '#1a0c44'); bb.addColorStop(0.8, '#0f0a2c'); bb.addColorStop(1, '#07051a');
+    bb.addColorStop(0, '#0d0730'); bb.addColorStop(0.45, '#1a0c44'); bb.addColorStop(0.8, '#120b33'); bb.addColorStop(1, '#0a0720');
     c.fillStyle = bb; c.fillRect(L.fx, L.fy, L.fw, L.fh);
-    // radial glow behind the display
     const gl = c.createRadialGradient(wx(200), wy(150), 5, wx(200), wy(150), 220 * s);
     gl.addColorStop(0, 'rgba(255,61,127,.35)'); gl.addColorStop(0.5, 'rgba(120,40,200,.15)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = gl; c.fillRect(L.fx, L.fy, L.fw, L.fh);
-    // fine diamond pattern (printed backboard)
+    // cabinet light falls on the near (lower) half of the board
+    const lit = c.createLinearGradient(0, wy(250), 0, wy(772));
+    lit.addColorStop(0, 'rgba(255,255,255,0)'); lit.addColorStop(1, 'rgba(160,140,255,.05)');
+    c.fillStyle = lit; c.fillRect(L.fx, L.fy, L.fw, L.fh);
     c.strokeStyle = 'rgba(160,120,255,.07)'; c.lineWidth = 1;
     for (let k = -800; k < 800; k += 18) {
       c.beginPath(); c.moveTo(wx(k), wy(0)); c.lineTo(wx(k + 772), wy(772)); c.stroke();
       c.beginPath(); c.moveTo(wx(k + 772), wy(0)); c.lineTo(wx(k), wy(772)); c.stroke();
     }
-    // concentric decorative rings around display
     for (let i = 0; i < 4; i++) {
       c.beginPath(); c.arc(wx(200), wy(150), (70 + i * 26) * s, Math.PI * 1.02, Math.PI * 1.98);
       c.strokeStyle = `rgba(255,211,106,${0.18 - i * 0.035})`; c.lineWidth = 1.2; c.stroke();
     }
-    // field labels
-
-    // launch lane (darker metal channel)
-    const lg = c.createLinearGradient(wx(375), 0, wx(400), 0);
-    lg.addColorStop(0, '#08060f'); lg.addColorStop(0.5, '#1c1630'); lg.addColorStop(1, '#08060f');
-    c.fillStyle = lg; c.fillRect(wx(375), wy(200), 25 * s, (VIEW_H - 200) * s);
-    // power scale on the lane
-    c.font = `700 ${Math.max(7, Math.round(8 * s))}px ${FONT}`; c.textAlign = 'right';
-    // channel windows
+    // launch lane (a recessed metal channel)
+    const lg = c.createLinearGradient(wx(373), 0, wx(400), 0);
+    lg.addColorStop(0, '#040309'); lg.addColorStop(0.35, '#1c1630'); lg.addColorStop(0.7, '#141026'); lg.addColorStop(1, '#030207');
+    c.fillStyle = lg; c.fillRect(wx(373), wy(200), 27 * s, (VIEW_H - 200) * s);
+    // channel windows: each landing channel is a little box with a floor and back wall
     const cwW = machine.layout.channelWidth;
     for (let i = 0; i < 12; i++) {
       const x0 = i * cwW;
       const g2 = c.createLinearGradient(0, wy(CFG.dividerTop), 0, wy(CFG.floorY));
-      g2.addColorStop(0, 'rgba(255,255,255,0.02)'); g2.addColorStop(1, 'rgba(255,255,255,0.07)');
+      g2.addColorStop(0, 'rgba(0,0,0,.25)'); g2.addColorStop(1, 'rgba(255,255,255,0.07)');
       c.fillStyle = g2; c.fillRect(wx(x0 + 2), wy(CFG.dividerTop + 4), (cwW - 4) * s, (CFG.floorY - CFG.dividerTop - 4) * s);
       c.fillStyle = 'rgba(255,255,255,.35)'; c.textAlign = 'center';
       c.font = `800 ${Math.max(8, Math.round(10 * s))}px ${FONT}`;
       c.fillText(String(i + 1), wx(x0 + cwW / 2), wy(CFG.floorY - 6));
     }
-    // tray (metal trough under the channels)
-    const tg = c.createLinearGradient(0, wy(TRAY_Y), 0, wy(VIEW_H));
-    tg.addColorStop(0, '#1a1f29'); tg.addColorStop(0.15, '#596273'); tg.addColorStop(0.5, '#262c38'); tg.addColorStop(0.85, '#0e1118'); tg.addColorStop(1, '#4b5363');
-    c.fillStyle = tg; roundRect(c, wx(4), wy(TRAY_Y), 364 * s, (VIEW_H - TRAY_Y - 3) * s, 10 * s); c.fill();
-    c.strokeStyle = chromeGrad(c, wx(4), 0, wx(368), 0); c.lineWidth = 2; c.stroke();
-    // chute at the left
-    c.fillStyle = '#0b0d12'; roundRect(c, wx(8), wy(TRAY_Y + 3), 16 * s, 10 * s, 3 * s); c.fill();
+    // channel floor ledge (a raised strip with a lit front edge)
+    c.fillStyle = '#05040a'; c.fillRect(wx(0), wy(CFG.floorY), FR_S(), 4 * s);
+    c.fillStyle = 'rgba(255,211,106,.35)'; c.fillRect(wx(0), wy(CFG.floorY) - UP * 3, FR_S(), 1);
+    drawTrayStatic(c);
     // plunger housing at the lane bottom
     const ph = c.createLinearGradient(wx(374), 0, wx(400), 0);
     ph.addColorStop(0, '#2a2f3a'); ph.addColorStop(0.5, '#8a93a3'); ph.addColorStop(1, '#2a2f3a');
     c.fillStyle = ph; c.fillRect(wx(375), wy(756), 25 * s, (VIEW_H - 756) * s);
     c.restore();
 
-    // --- rails, walls, dividers (chrome) ---
+    // --- rails, walls, dividers: chrome strips that stand 12 mm off the board ---
     c.save();
     c.lineCap = 'round';
     const segs = machine.layout.segs;
-    for (const sg of segs) {
-      if (sg.kind === 'wall' || sg.kind === 'floor') continue;
-      if (sg.kind === 'gate') continue; // drawn live
+    const HS = 12 * UP;
+    for (const sg of segs) {   // shadows first, cast down-right by the cabinet light
+      if (sg.kind === 'wall' || sg.kind === 'floor' || sg.kind === 'gate') continue;
       const w = Math.max(2, (sg.r * 2) * s + 1.5);
-      c.beginPath(); c.moveTo(wx(sg.x1), wy(sg.y1)); c.lineTo(wx(sg.x2), wy(Math.min(sg.y2, VIEW_H)));
-      c.lineWidth = w + 2.5; c.strokeStyle = 'rgba(0,0,0,.55)'; c.stroke();
-      c.lineWidth = w; c.strokeStyle = chromeGrad(c, wx(sg.x1) - w, wy(sg.y1) - w, wx(sg.x1) + w, wy(sg.y1) + w); c.stroke();
-      c.lineWidth = Math.max(0.8, w * 0.3); c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+      c.beginPath(); c.moveTo(wx(sg.x1) + 3 * s, wy(sg.y1) + 4 * s); c.lineTo(wx(sg.x2) + 3 * s, wy(Math.min(sg.y2, VIEW_H)) + 4 * s);
+      c.lineWidth = w + 3 * s; c.strokeStyle = 'rgba(0,0,0,.35)'; c.stroke();
     }
-    // inner rail (gold)
-    c.beginPath(); c.arc(wx(200), wy(200), (200 - 1.5) * s, Math.PI, 0);
+    for (const sg of segs) {
+      if (sg.kind === 'wall' || sg.kind === 'floor' || sg.kind === 'gate') continue;
+      const w = Math.max(2, (sg.r * 2) * s + 1.5);
+      const x1 = wx(sg.x1), y1 = wy(sg.y1), x2 = wx(sg.x2), y2 = wy(Math.min(sg.y2, VIEW_H));
+      // side face: the band between the foot on the board and the top edge
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x2, y2 - HS); c.lineTo(x1, y1 - HS); c.closePath();
+      c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = '#3b4250'; c.stroke(); c.fillStyle = '#4a5262'; c.fill();
+      // top edge (chrome)
+      c.beginPath(); c.moveTo(x1, y1 - HS); c.lineTo(x2, y2 - HS);
+      c.lineWidth = w; c.strokeStyle = chromeGrad(c, x1 - w, y1 - w, x1 + w, y1 + w); c.stroke();
+      c.lineWidth = Math.max(0.8, w * 0.3); c.strokeStyle = 'rgba(255,255,255,.8)'; c.stroke();
+    }
+    // the outer guide rail is a wall around the arch: its inner face shows below the gold rim
+    const RR = (200 - 1.5) * s;
+    c.beginPath(); c.arc(wx(200), wy(200), RR, Math.PI, 0);
+    c.lineWidth = HS + 2; c.strokeStyle = 'rgba(0,0,0,.35)'; c.stroke();
+    const rw = c.createLinearGradient(0, wy(0), 0, wy(200));
+    rw.addColorStop(0, '#6b5320'); rw.addColorStop(1, '#2c220c');
+    c.beginPath(); c.arc(wx(200), wy(200) - HS / 2, RR, Math.PI, 0); c.lineWidth = HS; c.strokeStyle = rw; c.stroke();
+    c.beginPath(); c.arc(wx(200), wy(200) - HS, RR, Math.PI, 0);
     c.lineWidth = 3 * s + 1; c.strokeStyle = '#ffcf5a'; c.stroke();
-    c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke();
+    c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
     c.restore();
 
-    // --- nails: brass and nickel-silver pins with a cast shadow, a turned head and a sharp highlight ---
-    for (const p of machine.layout.pins) {
+    drawRosetteRings(c);
+    // --- nails: a shaft standing 14 mm off the board with a turned head on top ---
+    const pins = machine.layout.pins, HN = 14 * UP;
+    for (const p of pins) {     // shadows on the board (light from the upper left, in front)
       const x = wx(p.x), y = wy(p.y), pr = (p.r || CFG.pinR) * s;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 5 * s, y + 7 * s);
+      c.lineCap = 'round'; c.lineWidth = pr * 1.1; c.strokeStyle = 'rgba(0,0,0,.32)'; c.stroke();
+      const sh = c.createRadialGradient(x + 5 * s, y + 7 * s, pr * 0.2, x + 5 * s, y + 7 * s, pr * 1.6);
+      sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = sh; c.beginPath(); c.arc(x + 5 * s, y + 7 * s, pr * 1.6, 0, Math.PI * 2); c.fill();
+    }
+    for (const p of pins) {
+      const x = wx(p.x), y = wy(p.y), pr = (p.r || CFG.pinR) * s, yh = y - HN;
       const brass = p.mat === 'brass';
-      // soft contact shadow on the playfield (light from upper left)
-      const sh = c.createRadialGradient(x + pr * 0.55, y + pr * 0.75, pr * 0.2, x + pr * 0.55, y + pr * 0.75, pr * 1.9);
-      sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = sh; c.beginPath(); c.arc(x + pr * 0.55, y + pr * 0.75, pr * 1.9, 0, Math.PI * 2); c.fill();
-      // dark rim of the nail head
-      c.beginPath(); c.arc(x, y, pr, 0, Math.PI * 2); c.fillStyle = brass ? '#4a2a05' : '#262b34'; c.fill();
-      // domed head
-      const g = c.createRadialGradient(x - pr * 0.35, y - pr * 0.4, pr * 0.05, x, y, pr * 0.95);
+      // shaft
+      const sw = pr * 0.62;
+      const sg = c.createLinearGradient(x - sw, 0, x + sw, 0);
+      if (brass) { sg.addColorStop(0, '#5a3506'); sg.addColorStop(0.35, '#f3c55a'); sg.addColorStop(1, '#5a3506'); }
+      else { sg.addColorStop(0, '#30353f'); sg.addColorStop(0.35, '#e8edf4'); sg.addColorStop(1, '#30353f'); }
+      c.fillStyle = sg; c.fillRect(x - sw, yh, sw * 2, HN);
+      c.beginPath(); c.ellipse(x, y, sw, sw * 0.45, 0, 0, Math.PI * 2); c.fillStyle = brass ? '#3a2204' : '#1c2028'; c.fill();
+      // head: a short cylinder (rim) with a domed top
+      c.beginPath(); c.arc(x, yh + pr * 0.18, pr, 0, Math.PI * 2); c.fillStyle = brass ? '#4a2a05' : '#262b34'; c.fill();
+      const g = c.createRadialGradient(x - pr * 0.35, yh - pr * 0.4, pr * 0.05, x, yh, pr * 0.95);
       if (brass) { g.addColorStop(0, '#fff6cf'); g.addColorStop(0.25, '#ffd773'); g.addColorStop(0.6, '#c58a1c'); g.addColorStop(1, '#6b3f07'); }
       else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#e3e8f0'); g.addColorStop(0.68, '#8d96a6'); g.addColorStop(1, '#3a404b'); }
-      c.beginPath(); c.arc(x, y, pr * 0.9, 0, Math.PI * 2); c.fillStyle = g; c.fill();
-      // turned ring and specular dot
+      c.beginPath(); c.arc(x, yh, pr * 0.9, 0, Math.PI * 2); c.fillStyle = g; c.fill();
       c.lineWidth = Math.max(0.6, pr * 0.12); c.strokeStyle = brass ? 'rgba(255,236,170,.45)' : 'rgba(255,255,255,.35)';
-      c.beginPath(); c.arc(x, y, pr * 0.55, Math.PI * 0.95, Math.PI * 1.75); c.stroke();
-      c.beginPath(); c.arc(x - pr * 0.38, y - pr * 0.42, Math.max(0.6, pr * 0.2), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
+      c.beginPath(); c.arc(x, yh, pr * 0.55, Math.PI * 0.95, Math.PI * 1.75); c.stroke();
+      c.beginPath(); c.arc(x - pr * 0.38, yh - pr * 0.42, Math.max(0.6, pr * 0.2), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
     }
 
-    // --- glass overlay (drawn on top every frame) ---
-    const gc = glassCv.getContext('2d');
+    // --- glass: reflections drawn into the static layer, over the nails ---
+    const gc = c;
     gc.setTransform(DPR, 0, 0, DPR, 0, 0);
     gc.save();
     boardPath(gc); gc.clip();
     const gg = gc.createLinearGradient(L.fx, L.fy, L.fx + L.fw, L.fy + L.fh);
-    gg.addColorStop(0, 'rgba(255,255,255,.10)'); gg.addColorStop(0.22, 'rgba(255,255,255,.02)'); gg.addColorStop(0.5, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.05)');
+    gg.addColorStop(0, 'rgba(255,255,255,.12)'); gg.addColorStop(0.22, 'rgba(255,255,255,.02)'); gg.addColorStop(0.5, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.05)');
     gc.fillStyle = gg; gc.fillRect(L.fx, L.fy, L.fw, L.fh);
-    // diagonal streaks
     gc.globalCompositeOperation = 'lighter';
     const streak = (x, w, a) => {
       gc.beginPath(); gc.moveTo(wx(x), wy(0)); gc.lineTo(wx(x + w), wy(0)); gc.lineTo(wx(x + w - 300), wy(772)); gc.lineTo(wx(x - 300), wy(772)); gc.closePath();
@@ -463,13 +619,22 @@
       gc.fillStyle = sg; gc.fill();
     };
     streak(250, 60, 0.05); streak(330, 18, 0.06); streak(560, 90, 0.035);
+    // the glass sits off the board: its edge throws a thin bright line along the bezel
+    gc.globalCompositeOperation = 'source-over';
+    boardPath(gc); gc.lineWidth = 3; gc.strokeStyle = 'rgba(255,255,255,.10)'; gc.stroke();
     gc.restore();
-    // vignette at the edges of the glass
     gc.save(); boardPath(gc); gc.clip();
     const vg = gc.createRadialGradient(wx(200), wy(390), 100 * L.s, wx(200), wy(390), 470 * L.s);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)');
-    gc.fillStyle = vg; gc.fillRect(L.fx, L.fy, L.fw, L.fh); gc.restore();
+    gc.fillStyle = vg; gc.fillRect(L.fx, L.fy, L.fw, L.fh);
+    // far end of the board is darker (it is further from the cabinet light)
+    const fe = gc.createLinearGradient(0, wy(0), 0, wy(300));
+    fe.addColorStop(0, 'rgba(0,0,0,.28)'); fe.addColorStop(1, 'rgba(0,0,0,0)');
+    gc.fillStyle = fe; gc.fillRect(L.fx, L.fy, L.fw, L.fh);
+    gc.restore();
+    gc.setTransform(1, 0, 0, 1, 0, 0);
   }
+  const FR_S = () => CFG.fieldRight * L.s;
 
   // =====================================================================
   //  7-SEGMENT LED DISPLAYS
@@ -530,69 +695,229 @@
   }
 
   // =====================================================================
-  //  TRAY MARBLES (small particle physics, purely visual)
+  //  TRAY: the player's own marbles, simulated as small rolling glass spheres
   // =====================================================================
+  // The tray lies on the same tilted board, so a marble feels 5/7·g·sin(tilt) toward the
+  // floor (rolling sphere). Its floor slopes about 2° down to the insert slot on the right.
+  // Up to TRAY_CAP marbles are live bodies; the rest sit in the reserve heap on the left.
   const tray = [];
   const MARBLE_COLORS = ['#ff4f8b', '#3ef2ff', '#ffd36a', '#7dff8a', '#b38cff', '#ff9a3d', '#e9f2ff'];
   const TR = 4.6;
-  let trayPour = 0, trayPourRate = 0, trayDrain = 0;
+  const TRAY_G = 5 / 7 * CFG.gEarth * Math.sin(CFG.tiltDeg * Math.PI / 180);
+  const TRAY_L = 30, TRAY_R = 366;          // inner walls (left wall is the reserve heap's side)
+  const GATE_X = 340, HOLE_X0 = 342, HOLE_X1 = 364;
+  const FLOOR_L = 754, FLOOR_R = 766;       // floor height at TRAY_L and TRAY_R (about a 2° slope toward the slot)
+  const floorAt = x => FLOOR_L + (FLOOR_R - FLOOR_L) * (x - TRAY_L) / (TRAY_R - TRAY_L);
+  const TRAY_SLOPE = Math.atan2(FLOOR_R - FLOOR_L, TRAY_R - TRAY_L);
+  const T = { insT: 0, pour: 0, pourT: 0, pourPer: 0.05, feed: 0, feedT: 0, insert: 0, gate: 0, quiet: false, clicks: 0, motor: 0 };
+  function trayLive() { let n = 0; for (const m of tray) if (!m.out && !m.ins && !m.merge) n++; return n; }
   function trayTarget() { return Math.min(S.balance, TRAY_CAP); }
-  function addTrayMarble(fromChute) {
-    tray.push({
-      x: fromChute ? 16 + Math.random() * 3 : 20 + Math.random() * 330, y: fromChute ? TRAY_Y + 6 : TRAY_Y + 10 + Math.random() * 30,
-      vx: fromChute ? 60 + Math.random() * 120 : 0, vy: fromChute ? 20 : 0,
-      col: MARBLE_COLORS[(Math.random() * MARBLE_COLORS.length) | 0], drain: false, ph: Math.random() * 6.28
-    });
+  function trayHeap() { return Math.max(0, S.balance - trayLive() - T.pour - T.feed); }
+  function newMarble(x, y, vx, vy) {
+    tray.push({ x, y, vx, vy, col: MARBLE_COLORS[(Math.random() * MARBLE_COLORS.length) | 0], out: 0, ins: false, merge: 0, spin: Math.random() * 6.28 });
   }
-  function initTray() { tray.length = 0; for (let i = 0; i < trayTarget(); i++) addTrayMarble(false); for (let k = 0; k < 120; k++) trayStep(1 / 60); }
+  function initTray() {
+    tray.length = 0; T.pour = T.feed = T.insert = 0; T.gate = 0;
+    const n = trayTarget(); let i = 0;
+    for (let row = 0; i < n && row < 6; row++) for (let x = TRAY_R - TR - (row % 2) * TR; x > TRAY_L + TR && i < n; x -= TR * 2.02, i++) newMarble(x, floorAt(x) - TR - row * TR * 1.75, 0, 0);
+    T.quiet = true; for (let k = 0; k < 90; k++) trayStep(1 / 60); T.quiet = false;
+  }
+  function trayClick(speed) {
+    if (T.quiet || T.clicks > 3) return;
+    T.clicks++;
+    Audio.marbleClick(clamp(speed / 450, 0, 1));
+  }
   function trayStep(dt) {
-    const floorY = VIEW_H - 6 - TR, left = 8 + TR, right = 364 - TR;
-    // pouring from the chute
-    if (trayPour > 0) {
-      trayPourRate += dt;
-      const per = 0.025;
-      while (trayPourRate > per && trayPour > 0) {
-        trayPourRate -= per; trayPour--;
-        if (tray.filter(m => !m.drain).length >= TRAY_CAP) { // overflow: oldest marble drops out the side hole
-          const old = tray.find(m => !m.drain); if (old) old.drain = true;
-        }
-        addTrayMarble(true);
+    T.clicks = 0;
+    // dispenser chute: payout marbles drop out of it one by one
+    if (T.pour > 0) {
+      T.pourT += dt;
+      while (T.pourT > T.pourPer && T.pour > 0) {
+        T.pourT -= T.pourPer; T.pour--;
+        newMarble(18 + Math.random() * 3, TRAY_Y + 5, 140 + Math.random() * 90, 60 + Math.random() * 40);
+        if (trayLive() > TRAY_CAP) { const m = tray[tray.length - 1]; m.merge = 0.001; }   // tray full: this one rolls into the reserve
+        if (!T.quiet && Math.random() < 0.5) vibe(4);
       }
     }
-    if (trayDrain > 0) {
-      let n = 0;
-      for (let i = tray.length - 1; i >= 0 && n < trayDrain; i--) if (!tray[i].drain) { tray[i].drain = true; n++; }
-      trayDrain = 0;
+    // the reserve heap tops the tray back up after a bet
+    if (T.feed > 0) {
+      T.feedT += dt;
+      while (T.feedT > 0.04 && T.feed > 0) { T.feedT -= 0.04; T.feed--; newMarble(TRAY_L + TR + 1, floorAt(TRAY_L) - TR - 14, 90 + Math.random() * 60, 0); }
+    }
+    // insert gate: lifts while the bet marbles roll into the slot
+    if (T.insert > 0) { T.insT += dt; if (T.insT > 3.5) { for (const m of tray) if (m.ins && !m.out) m.out = 1e-3; T.insert = 0; } }
+    const want = T.insert > 0 ? 1 : 0;
+    if (want !== (T.gate > 0.5 ? 1 : 0) && Math.abs(T.gate - want) > 0.9 && !T.quiet) Audio.gate(want);
+    T.gate += (want - T.gate) * Math.min(1, dt * 14);
+    const gateClosed = T.gate < 0.5;
+    const sub = 4, h = dt / sub;
+    for (let k = 0; k < sub; k++) {
+      for (const m of tray) {
+        if (m.out) continue;
+        m.vy += TRAY_G * h;
+        m.vx *= 1 - 0.6 * h; m.vy *= 1 - 0.6 * h;          // rolling resistance + air
+        m.x += m.vx * h; m.y += m.vy * h; m.spin += m.vx * h / TR;
+        // floor (sloped) — over the slot there is no floor for an inserted marble
+        const overHole = m.x > HOLE_X0 + 2 && m.x < HOLE_X1;
+        if (!(overHole && m.ins)) {
+          const fy = floorAt(m.x) - TR;
+          if (m.y > fy) {
+            const nx = Math.sin(TRAY_SLOPE), ny = -Math.cos(TRAY_SLOPE);
+            m.y = fy;
+            const vn = m.vx * nx + m.vy * ny;
+            if (vn < 0) { if (-vn > 90) trayClick(-vn * 0.7); m.vx -= 1.45 * vn * nx; m.vy -= 1.45 * vn * ny; }
+          }
+        } else if (m.y > floorAt(m.x) - TR + 4) { m.out = 1e-3; Audio.slotDrop(); vibe(5); T.insert = Math.max(0, T.insert - 1); }
+        // walls
+        if (m.x < TRAY_L + TR) { m.x = TRAY_L + TR; if (m.vx < 0) { if (-m.vx > 90) trayClick(-m.vx); m.vx *= -0.45; } }
+        if (m.x > TRAY_R - TR) { m.x = TRAY_R - TR; if (m.vx > 0) m.vx *= -0.45; }
+        if (m.y < TRAY_Y + TR) { m.y = TRAY_Y + TR; if (m.vy < 0) m.vy = 0; }
+        if (gateClosed || !m.ins) {
+          if (m.x > GATE_X - TR && m.x < GATE_X + 4) { m.x = GATE_X - TR; if (m.vx > 0) { if (m.vx > 90) trayClick(m.vx); m.vx *= -0.35; } }
+        }
+      }
+      // marble-marble contacts (sweep over the list, sorted by x once per frame)
+      if (k === 0) tray.sort((a, b) => a.x - b.x);
+      for (let i = 0; i < tray.length; i++) {
+        const a = tray[i]; if (a.out) continue;
+        for (let j = i + 1; j < tray.length; j++) {
+          const b = tray[j]; if (b.x - a.x > TR * 2) break; if (b.out) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+          if (d2 >= 4 * TR * TR || d2 < 1e-6) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, pen = 2 * TR - d;
+          a.x -= nx * pen * 0.5; a.y -= ny * pen * 0.5; b.x += nx * pen * 0.5; b.y += ny * pen * 0.5;
+          const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rv < 0) { const j2 = -rv * 0.78; a.vx -= nx * j2; a.vy -= ny * j2; b.vx += nx * j2; b.vy += ny * j2; if (-rv > 110) trayClick(-rv); }
+        }
+      }
+    }
+    for (let i = tray.length - 1; i >= 0; i--) {
+      const m = tray[i];
+      if (m.out) { m.out += dt; m.vy += TRAY_G * dt; m.y += m.vy * dt * 0.3; if (m.out > 0.22) tray.splice(i, 1); }
+      else if (m.merge) { if (Math.hypot(m.vx, m.vy) < 60 || m.merge > 0.05) m.merge += dt; if (m.merge > 0.6) tray.splice(i, 1); }
+    }
+    if (T.motor > 0) T.motor = Math.max(0, T.motor - dt);
+  }
+  // after a balance change: bring the live marbles in line with the balance
+  function syncTray(fromChute) {
+    const t = trayTarget(), live = trayLive() + T.pour + T.feed;
+    if (t > live) { if (fromChute) T.pour += t - live; else T.feed += t - live; }
+    else if (t < live) { // quietly return extras to the reserve
+      let x = live - t; for (let i = tray.length - 1; i >= 0 && x > 0; i--) if (!tray[i].out && !tray[i].ins && !tray[i].merge) { tray[i].merge = 0.06; x--; }
+    }
+  }
+  // START: the bet marbles nearest the gate roll into the slot (the rest of the bet comes from the reserve)
+  function trayInsert(bet) {
+    const live = tray.filter(m => !m.out && !m.ins && !m.merge).sort((a, b) => b.x - a.x);
+    const n = Math.min(bet, live.length, 30);
+    for (let i = 0; i < n; i++) { live[i].ins = true; live[i].vx += 120; }
+    T.insert = n; T.insT = 0;
+    // refill from the reserve once the inserted marbles are gone
+    setTimeout(() => syncTray(false), 260 + n * 45);
+  }
+  // a win: the payout drops out of the dispenser, faster for bigger payouts
+  function trayPayout(win) {
+    const before = trayLive() + T.pour + T.feed;
+    const vis = Math.max(1, Math.min(win, 60, TRAY_CAP + 25));
+    const dur = clamp(0.4 + 0.02 * Math.pow(win, 0.75), 0.5, 3.0);
+    T.pour += vis; T.pourPer = dur / vis; T.pourT = 0; T.motor = dur;
+    Audio.hopper(dur, Math.min(1, win / 200));
+    // anything beyond the live cap lands straight in the reserve heap
+    void before;
+  }
+  function drawTrayStatic(c) {
+    const s = L.s, UP = VIEW_UP * s;
+    // trough: back wall, sloped floor, front lip is drawn over the marbles each frame
+    const tg = c.createLinearGradient(0, wy(TRAY_Y), 0, wy(VIEW_H));
+    tg.addColorStop(0, '#11141b'); tg.addColorStop(0.5, '#1d222c'); tg.addColorStop(1, '#2c3240');
+    c.fillStyle = tg; roundRect(c, wx(4), wy(TRAY_Y), 364 * s, (VIEW_H - TRAY_Y - 3) * s, 8 * s); c.fill();
+    c.strokeStyle = chromeGrad(c, wx(4), 0, wx(368), 0); c.lineWidth = 2; c.stroke();
+    // the sloped floor
+    c.beginPath(); c.moveTo(wx(TRAY_L), wy(FLOOR_L)); c.lineTo(wx(HOLE_X0), wy(floorAt(HOLE_X0))); c.lineTo(wx(HOLE_X0), wy(VIEW_H - 4)); c.lineTo(wx(TRAY_L), wy(VIEW_H - 4)); c.closePath();
+    const fg = c.createLinearGradient(0, wy(FLOOR_L), 0, wy(VIEW_H));
+    fg.addColorStop(0, '#6b7486'); fg.addColorStop(0.2, '#3a404d'); fg.addColorStop(1, '#151820');
+    c.fillStyle = fg; c.fill();
+    // insert slot: a dark hole past the gate
+    const hg = c.createLinearGradient(0, wy(floorAt(HOLE_X0)), 0, wy(VIEW_H));
+    hg.addColorStop(0, '#000'); hg.addColorStop(1, '#1a0d28');
+    c.fillStyle = hg; roundRect(c, wx(HOLE_X0), wy(floorAt(HOLE_X0) - 2), (HOLE_X1 - HOLE_X0) * s, (VIEW_H - 4 - floorAt(HOLE_X0) + 2) * s, 3 * s); c.fill();
+    c.strokeStyle = 'rgba(62,242,255,.5)'; c.lineWidth = 1; c.stroke();
+    // reserve heap alcove (left) and dispenser chute mouth
+    const ag = c.createLinearGradient(wx(4), 0, wx(TRAY_L), 0); ag.addColorStop(0, '#07080c'); ag.addColorStop(1, '#1c2029');
+    c.fillStyle = ag; c.fillRect(wx(6), wy(TRAY_Y + 14), (TRAY_L - 6) * s, (VIEW_H - TRAY_Y - 18) * s);
+    c.fillStyle = '#05060a'; roundRect(c, wx(10), wy(TRAY_Y + 1), 18 * s, 8 * s, 3 * s); c.fill();
+    c.strokeStyle = 'rgba(255,211,106,.6)'; c.lineWidth = 1; c.stroke();
+    c.font = `800 ${Math.max(7, Math.round(7.5 * s))}px ${FONT}`; c.textAlign = 'center';
+    c.fillStyle = 'rgba(255,211,106,.8)'; c.fillText('出珠口', wx(19), wy(TRAY_Y + 15));
+    c.fillStyle = 'rgba(62,242,255,.85)'; c.fillText('投珠口', wx((HOLE_X0 + HOLE_X1) / 2), wy(TRAY_Y + 9));
+    void UP;
+  }
+  // one pre-drawn sprite per colour: shadow on the trough plus the glass sphere raised by its own height
+  const marbleSprites = {};
+  function marbleSprite(col) {
+    const r = TR * L.s, key = col + '|' + r.toFixed(2) + '|' + DPR;
+    if (marbleSprites[col] && marbleSprites[col].key === key) return marbleSprites[col];
+    const S2 = Math.ceil(r * 3.2), cnv = document.createElement('canvas');
+    cnv.width = Math.ceil(S2 * DPR); cnv.height = Math.ceil(S2 * DPR);
+    const c = cnv.getContext('2d'); c.scale(DPR, DPR);
+    const x = S2 * 0.45, y = S2 * 0.5, yy = y - r * VIEW_UP;
+    c.globalAlpha = 0.6; c.fillStyle = '#000';
+    c.beginPath(); c.ellipse(x + r * 0.35, y + r * 0.55, r * 0.95, r * 0.6, 0, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 1;
+    const g = c.createRadialGradient(x - r * 0.35, yy - r * 0.4, r * 0.1, x, yy, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,.85)');
+    c.beginPath(); c.arc(x, yy, r, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+    return (marbleSprites[col] = { key, cnv, S2, ox: x, oy: y });
+  }
+  function drawMarble(c, x, y, r, col, spin, a) {
+    const sp = marbleSprite(col), k = r / (TR * L.s);
+    c.globalAlpha = a;
+    c.drawImage(sp.cnv, x - sp.ox * k, y - sp.oy * k, sp.S2 * k, sp.S2 * k);
+    // the swirl inside the glass turns as the marble rolls
+    if (k > 0.95) {
+      const yy = y - r * VIEW_UP;
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(0.6, r * 0.22);
+      c.beginPath(); c.arc(x, yy, r * 0.55, spin, spin + 1.8); c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+  function drawTray(c) {
+    const s = L.s, r = TR * s;
+    // reserve heap: a mound whose size follows the marbles held back
+    const heap = trayHeap();
+    if (heap > 0) {
+      const hh = Math.min(30, 6 + Math.log2(1 + heap) * 3);
+      c.save();
+      c.beginPath(); c.moveTo(wx(6), wy(VIEW_H - 4)); c.quadraticCurveTo(wx(18), wy(VIEW_H - 4 - hh * 1.6), wx(TRAY_L + 8), wy(VIEW_H - 4)); c.closePath(); c.clip();
+      for (let i = 0; i < 18; i++) {
+        const xx = 9 + (i * 7.3) % 24, yy = VIEW_H - 7 - ((i * 13) % 7) * 3.6;
+        drawMarble(c, wx(xx), wy(yy), r * 0.9, MARBLE_COLORS[i % MARBLE_COLORS.length], i, 0.9);
+      }
+      c.restore();
     }
     for (const m of tray) {
-      m.vy += 900 * dt;
-      if (m.drain) m.vx += 500 * dt;
-      m.vx *= 0.995; m.x += m.vx * dt; m.y += m.vy * dt;
-      if (m.y > floorY) { if (m.vy > 80) Audio.marbleClick(m.vy / 500); m.y = floorY; m.vy *= -0.3; m.vx *= 0.9; }
-      if (m.x < left) { m.x = left; m.vx = Math.abs(m.vx) * 0.4; }
-      if (!m.drain && m.x > right) { m.x = right; m.vx = -Math.abs(m.vx) * 0.4; }
+      const a = m.out ? Math.max(0, 1 - m.out / 0.22) : m.merge ? Math.max(0, 1 - m.merge / 0.6) : 1;
+      const rr = m.out ? r * (1 - m.out * 2.5) : r;
+      if (rr <= 0.3) continue;
+      drawMarble(c, wx(m.x), wy(m.y), rr, m.col, m.spin, a);
     }
-    // pairwise collisions (n ≤ ~100)
-    for (let i = 0; i < tray.length; i++) {
-      const a = tray[i]; if (a.drain) continue;
-      for (let j = i + 1; j < tray.length; j++) {
-        const b = tray[j]; if (b.drain) continue;
-        const dx = b.x - a.x, dy = b.y - a.y; const d2 = dx * dx + dy * dy, rr = TR * 2;
-        if (d2 < rr * rr && d2 > 1e-6) {
-          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = (rr - d) / 2;
-          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
-          const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-          if (rv < 0) { const j2 = -rv * 0.6; a.vx -= nx * j2; a.vy -= ny * j2; b.vx += nx * j2; b.vy += ny * j2; if (-rv > 120) Audio.marbleClick(-rv / 600); }
-        }
-      }
+    // the slot gate: a small flap that lifts while the bet goes in
+    c.save(); c.translate(wx(GATE_X + 1), wy(floorAt(GATE_X)));
+    c.rotate(-T.gate * 1.2);
+    c.fillStyle = chromeGrad(c, 0, -14 * s, 3 * s, 0); c.fillRect(-1.5 * s, -14 * s, 3 * s, 14 * s);
+    c.restore();
+    // reserve count on the glass, readable over a full tray
+    if (heap > 0) {
+      const tx = wx(TRAY_L + 6), ty = wy(TRAY_Y + 9);
+      c.font = `800 ${Math.max(7, Math.round(7.5 * s))}px ${FONT}`; c.textAlign = 'left';
+      const tw = c.measureText('储备 ' + heap).width;
+      c.fillStyle = 'rgba(8,5,18,.72)'; roundRect(c, tx - 3, ty - 9 * s, tw + 6, 11 * s, 3); c.fill();
+      c.fillStyle = 'rgba(255,211,106,.95)'; c.fillText('储备 ' + heap, tx, ty);
     }
-    for (let i = tray.length - 1; i >= 0; i--) if (tray[i].drain && tray[i].x > 380) tray.splice(i, 1);
-  }
-  function syncTray(pourFromChute) {
-    const live = tray.filter(m => !m.drain).length + trayPour;
-    const t = trayTarget();
-    if (t > live) { if (pourFromChute) trayPour += t - live; else for (let i = live; i < t; i++) addTrayMarble(false); }
-    else if (t < live) trayDrain += live - t;
+    // front lip of the trough, over the marbles
+    const lp = c.createLinearGradient(0, wy(VIEW_H - 7), 0, wy(VIEW_H - 2));
+    lp.addColorStop(0, '#9aa4b3'); lp.addColorStop(1, '#2a2f3a');
+    c.fillStyle = lp; c.fillRect(wx(6), wy(VIEW_H - 6), 360 * s, 3.5 * s);
   }
 
   // =====================================================================
@@ -615,7 +940,7 @@
     if (S.balance < RULES.minBet) { finishSession(); return; }
     S.bet = clamp(S.bet, RULES.minBet, maxBet());
     S.balance -= S.bet; S.pending = S.bet; saveSession();
-    syncTray(false);
+    trayInsert(S.bet);
     Audio.click(); vibe(15);
     const round = RULES.drawRound(rnd);
     G.mult = round.mult; G.lit = round.lit; G.litSet = new Set();
@@ -657,10 +982,7 @@
       burst(ch, G.mult);
       G.floaters.push({ x: (ch + 0.5) * machine.layout.channelWidth, y: CFG.dividerTop - 10, text: '+' + win, t: 0, big: G.mult >= 8 });
       if (G.mult >= 8) { G.banner = { text: G.mult >= 10 ? '超级大奖！' : '大奖！', sub: '+' + win + ' 颗', t: 0 }; if (!RM) G.shake = 0.7; }
-      setTimeout(() => {
-        syncTray(true);
-        Audio.roll(Math.min(3.2, 0.6 + Math.log2(1 + win) * 0.3), Math.min(1, win / 200));
-      }, 450);
+      setTimeout(() => trayPayout(win), 450);
     } else {
       G.winAmount = 0;
       if (G.litSet.has(ch - 1) || G.litSet.has(ch + 1)) {
@@ -913,11 +1235,11 @@
       if (inBox(L.betBox, x, y, 2)) { if (S.bet === maxBet()) S.bet = RULES.minBet; else S.bet = maxBet(); Audio.click(); return; }
       if (inBox(L.btnStart, x, y, 6)) { pressed.start = 1; pressStart(); return; }
     }
-    if ((G.phase === 'select' || G.phase === 'light') && y > L.fy && y < L.fy + L.fh) { skipRoulette(); return; }
+    if ((G.phase === 'select' || G.phase === 'light') && y > L.fy && y < L.fy + L.fhS) { skipRoulette(); return; }
     if (G.phase === 'result' && G.phaseT > 0.35) { endRound(); return; }
     if (G.phase === 'ready') {
       const onKnob = inBox(L.knob, x, y, 10);
-      const inPullZone = y > L.fy + L.fh * 0.35 || onKnob;
+      const inPullZone = y > L.fy + L.fhS * 0.35 || onKnob;
       if (inPullZone && G.pullPointer == null) {
         G.pullPointer = e.pointerId; G.pullStartY = y; G.pull = 0;
         try { cv.setPointerCapture(e.pointerId); } catch (er) { }
@@ -982,19 +1304,22 @@
   function handleEvents(ev) {
     for (const e of ev) {
       if (e.type === 'hit') {
-        const v = clamp(e.speed / 2600, 0, 1);
+        const v = clamp(e.speed / 2600, 0, 1), vv = Math.pow(v, 0.8);
         const pan = (e.x / CFG.W) * 2 - 1;
         if (e.kind === 'pin') {
           const p = machine.layout.pins[e.idx];
           G.pinFlash[e.idx] = Math.min(1, 0.4 + v);
-          // pitch from the nail's height, position and material: each nail rings slightly differently
-          const f = 1150 + (10 - Math.max(0, p.row)) * 55 + ((p.x * 7) % 40) * 3 + (p.mat === 'brass' ? -140 : 120) + (p.row < 0 ? 260 : 0);
-          Audio.metal(f, v, 0.4 + v * 0.6, pan);
-          if (v > 0.55) vibe(6);
-        } else if (e.kind === 'divider') { Audio.metal(820 + e.idx * 20, v * 0.8, 0.5, pan); }
-        else if (e.kind === 'rail') { if (v > 0.15) Audio.metal(700, v * 0.5, 0.3, pan); }
+          // pitch from the nail's height, position and material: brass rings lower and longer, nickel-silver higher and drier
+          const brass = p.mat === 'brass';
+          const f = (1150 + (10 - Math.max(0, p.row)) * 55 + ((p.x * 7) % 40) * 3 + (p.row < 0 ? 260 : 0)) * (brass ? 0.86 : 1.1);
+          Audio.metal(f, vv, (brass ? 0.3 : 0.55) + v * 0.45, pan, brass ? 1.3 : 0.8);
+          if (e.speed > 3000) Audio.glass(v);
+          haptic(e.speed);
+        } else if (e.kind === 'divider') { Audio.metal(980 + e.idx * 25, vv * 0.85, 0.75, pan, 0.6); haptic(e.speed * 0.9); }
+        else if (e.kind === 'rail') { if (v > 0.12) Audio.metal(640, vv * 0.5, 0.25, pan, 1.4); }
+        else if (e.kind === 'floor') { Audio.land(vv, pan); vibe(Math.round(10 + 22 * v)); }
         else if (e.kind === 'plunger') { /* release sound covers it */ }
-        else Audio.thud(v, pan);
+        else { Audio.thud(vv, pan); haptic(e.speed * 0.8); }
       } else if (e.type === 'settled') {
         if (G.phase === 'flight') onSettled(e.channel);
       } else if (e.type === 'returned') {
@@ -1005,6 +1330,27 @@
     }
   }
 
+  let lastHaptic = 0;
+  // a short buzz for a hard hit; stronger hits buzz longer, at most one every 55 ms
+  function haptic(speed) {
+    if (speed < 1300) return;
+    const now = performance.now(); if (now - lastHaptic < 55) return; lastHaptic = now;
+    vibe(speed > 2600 ? 16 : speed > 1900 ? 10 : 6);
+  }
+  // a mark on the ball's surface, turned by the ball's roll on the board (x right, y down, z toward the player)
+  const rollP = [0.45, -0.35, 0.82];
+  let lastSlip = 0;
+  function turnBall(dt) {
+    const b = machine.ball, u = Math.hypot(b.ux, b.uy);
+    if (u < 1e-3) return;
+    const kx = -b.uy / u, ky = b.ux / u, th = u * dt / CFG.ballR, co = Math.cos(th), si = Math.sin(th);
+    const [x, y, z] = rollP, kp = kx * x + ky * y;
+    // Rodrigues rotation about (kx, ky, 0)
+    rollP[0] = x * co + (ky * z) * si + kx * kp * (1 - co);
+    rollP[1] = y * co + (-kx * z) * si + ky * kp * (1 - co);
+    rollP[2] = z * co + (kx * y - ky * x) * si;
+    const n = Math.hypot(rollP[0], rollP[1], rollP[2]); rollP[0] /= n; rollP[1] /= n; rollP[2] /= n;
+  }
   function update(dt) {
     G.t += dt; G.phaseT += dt;
     // physics: fixed step, accumulator, capped to avoid a spiral after a stall
@@ -1028,7 +1374,8 @@
     } else if (G.phase === 'flight') {
       const b = machine.ball, sp = Math.hypot(b.vx, b.vy);
       G.trail.push({ x: b.x, y: b.y, s: sp }); if (G.trail.length > 10) G.trail.shift();
-      Audio.rollLoop(b.x < CFG.fieldRight ? clamp(sp / 2600, 0, 1) : 0);
+      const ru = Math.hypot(b.ux, b.uy), slipRate = (machine.slipWork - lastSlip) / Math.max(dt, 1e-3);
+      Audio.rollLoop(b.x < CFG.fieldRight ? clamp(ru / 2400, 0, 1) : 0, clamp(Math.sqrt(Math.max(0, slipRate)) / 1000, 0, 1));
       // anticipation: the ball is low and over a lit channel
       const ch = Math.floor(b.x / machine.layout.channelWidth);
       G.antic = b.y > CFG.dividerTop - 70 && b.x < CFG.fieldRight && G.litSet.has(ch) ? ch : -1;
@@ -1050,6 +1397,7 @@
       if (p.t > p.life) G.particles.splice(i, 1);
     }
     for (let i = G.floaters.length - 1; i >= 0; i--) { const f = G.floaters[i]; f.t += dt; if (f.t > 1.8) G.floaters.splice(i, 1); }
+    turnBall(dt); lastSlip = machine.slipWork;
     trayStep(Math.min(dt, 1 / 30));
   }
 
@@ -1058,25 +1406,29 @@
   // =====================================================================
   function drawBall(c, b, alpha) {
     const s = L.s, R = CFG.ballR * s;
-    const x = wx(b.x), y = wy(b.y);
+    const x = wx(b.x), y0 = wy(b.y), y = y0 - CFG.ballR * VIEW_UP * s;
     c.save(); c.globalAlpha = alpha;
-    // soft shadow on the backboard (light from the upper left)
-    const sh = c.createRadialGradient(x + R * 0.45, y + R * 0.6, R * 0.2, x + R * 0.45, y + R * 0.6, R * 1.35);
-    sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = sh; c.beginPath(); c.arc(x + R * 0.45, y + R * 0.6, R * 1.35, 0, Math.PI * 2); c.fill();
+    // shadow where the ball touches the board, stretched away from the cabinet light
+    const sh = c.createRadialGradient(x + R * 0.35, y0 + R * 0.5, R * 0.15, x + R * 0.35, y0 + R * 0.5, R * 1.3);
+    sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = sh; c.beginPath(); c.ellipse(x + R * 0.35, y0 + R * 0.5, R * 1.3, R * 1.0, 0.5, 0, Math.PI * 2); c.fill();
     // body: polished steel reflecting the cabinet
     const g = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.18, '#eef2f7'); g.addColorStop(0.45, '#a8b1bf');
     g.addColorStop(0.7, '#4c5462'); g.addColorStop(0.88, '#2a1f3c'); g.addColorStop(1, '#8a5fb0');
     c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fillStyle = g; c.fill();
-    // environment band (reflected LED strip) rotates with the ball's spin
     c.save(); c.beginPath(); c.arc(x, y, R * 0.98, 0, Math.PI * 2); c.clip();
+    // two small scuffs on the steel turn with the ball's roll, so rolling and sliding look different
+    for (const sg of [1, -1]) {
+      const zx = rollP[0] * sg, zy = rollP[1] * sg, zz = rollP[2] * sg;
+      if (zz > 0.05) { c.fillStyle = `rgba(30,24,50,${0.55 * zz})`; c.beginPath(); c.ellipse(x + zx * R * 0.92, y + zy * R * 0.92, R * 0.17 * Math.sqrt(zz) + 0.4, R * 0.17, Math.atan2(zy, zx), 0, Math.PI * 2); c.fill(); }
+    }
+    // environment band (reflected LED strip) rotates with the spin about the board normal
     c.translate(x, y); c.rotate(b.angle);
     c.globalCompositeOperation = 'lighter';
     c.fillStyle = 'rgba(255,61,127,.22)'; c.fillRect(-R, R * 0.25, R * 2, R * 0.16);
     c.fillStyle = 'rgba(62,242,255,.16)'; c.fillRect(-R, -R * 0.62, R * 2, R * 0.1);
     c.restore();
-    // specular
     c.beginPath(); c.ellipse(x - R * 0.38, y - R * 0.42, R * 0.28, R * 0.18, -0.6, 0, Math.PI * 2);
     c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
     c.beginPath(); c.arc(x + R * 0.42, y + R * 0.48, R * 0.12, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
@@ -1090,7 +1442,7 @@
       const p = G.trail[i], k = (i + 1) / n, a = clamp((p.s - 900) / 2500, 0, 1) * k * 0.28;
       if (a <= 0.01) continue;
       c.fillStyle = `rgba(190,215,255,${a})`;
-      c.beginPath(); c.arc(wx(p.x), wy(p.y), CFG.ballR * s * (0.45 + 0.5 * k), 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(wx(p.x), wy(p.y) - CFG.ballR * VIEW_UP * s, CFG.ballR * s * (0.45 + 0.5 * k), 0, Math.PI * 2); c.fill();
     }
     c.restore();
   }
@@ -1162,7 +1514,8 @@
     const speed = G.phase === 'flight' ? 22 : G.phase === 'select' ? 30 : 7;
     for (let i = 0; i <= n; i++) {
       const a = Math.PI + Math.PI * i / n;
-      const x = wx(200) + Math.cos(a) * 193.5 * s, y = wy(200) + Math.sin(a) * 193.5 * s;
+      const xw = 200 + Math.cos(a) * 193.5, yw = 200 + Math.sin(a) * 193.5 - 12 * VIEW_UP;
+      const x = px(xw, yw) + SHX, y = py(yw) + SHY;
       const ph = (i - t * speed) % 8; const on = (ph + 8) % 8 < 2.2;
       const col = G.phase === 'result' && G.lastResult ? (i % 2 ? '#ffd36a' : '#ff3d7f') : (i % 3 === 0 ? '#ff3d7f' : i % 3 === 1 ? '#3ef2ff' : '#ffd36a');
       c.beginPath(); c.arc(x, y, (on ? 2.2 : 1.3) * s + 0.4, 0, Math.PI * 2);
@@ -1204,15 +1557,17 @@
 
   function drawPinFlashes(c) {
     const s = L.s, pins = machine.layout.pins;
-    c.save(); c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < pins.length; i++) {
       const f = G.pinFlash[i]; if (f <= 0.01) continue;
-      const x = wx(pins[i].x), y = wy(pins[i].y), r = ((pins[i].r || 3) + 2 + 9 * f) * s;
-      const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,240,200,${0.9 * f})`); g.addColorStop(0.4, `rgba(255,61,127,${0.45 * f})`); g.addColorStop(1, 'rgba(255,61,127,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      atY(c, pins[i].y, () => {
+        c.save(); c.globalCompositeOperation = 'lighter';
+        const x = wx(pins[i].x), y = wy(pins[i].y) - 14 * VIEW_UP * s, r = ((pins[i].r || 3) + 2 + 9 * f) * s;
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(255,240,200,${0.9 * f})`); g.addColorStop(0.4, `rgba(255,61,127,${0.45 * f})`); g.addColorStop(1, 'rgba(255,61,127,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+        c.restore();
+      });
     }
-    c.restore();
   }
 
   function drawPlunger(c) {
@@ -1266,7 +1621,7 @@
     const open = !machine.gateArmed && G.phase === 'flight';
     // compact one-way flap hinged at the cabinet wall; it lifts while the ball comes up the lane
     c.save(); c.lineCap = 'round';
-    c.translate(wx(g.x1), wy(g.y1));
+    c.translate(wx(g.x1), wy(g.y1) - 12 * VIEW_UP * s);
     const ang = Math.atan2(g.y2 - g.y1, g.x2 - g.x1) + (open ? 0.9 : 0);
     const len = Math.hypot(g.x1 - g.x2, g.y1 - g.y2) * s;
     c.rotate(ang);
@@ -1277,17 +1632,6 @@
     const hg = c.createRadialGradient(-1 * s, -1 * s, 0, 0, 0, 4 * s); hg.addColorStop(0, '#fff2c0'); hg.addColorStop(1, '#8a5a12');
     c.beginPath(); c.arc(0, 0, 3.6 * s, 0, Math.PI * 2); c.fillStyle = hg; c.fill();
     c.restore();
-  }
-
-  function drawTray(c) {
-    const s = L.s, r = TR * s;
-    for (const m of tray) {
-      if (m.x > 372) continue;
-      const x = wx(m.x), y = wy(m.y);
-      const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, m.col); g.addColorStop(1, 'rgba(0,0,0,.85)');
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = g; c.fill();
-    }
   }
 
   function drawTop(c) {
@@ -1408,23 +1752,23 @@
     for (const p of G.particles) {
       const a = 1 - p.t / p.life;
       c.fillStyle = p.col; c.globalAlpha = a;
-      c.beginPath(); c.arc(wx(p.x), wy(p.y), p.r * s, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(px(p.x, p.y), py(p.y), p.r * s, 0, Math.PI * 2); c.fill();
     }
     c.restore();
     // floating win text
     for (const f of G.floaters) {
       const a = f.t < 1.2 ? 1 : 1 - (f.t - 1.2) / 0.6;
-      const yy = wy(f.y) - easeOut(Math.min(1, f.t / 0.8)) * 60 * s;
+      const yy = py(f.y) - easeOut(Math.min(1, f.t / 0.8)) * 60 * s;
       const sz = (f.big ? 34 : f.miss ? 20 : 26) * s * (1 + 0.25 * Math.max(0, 1 - f.t * 4));
       c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.font = `900 ${Math.round(sz)}px ${FONT}`;
-      c.lineWidth = 4; c.strokeStyle = 'rgba(60,0,30,.8)'; c.strokeText(f.text, wx(clamp(f.x, 40, 330)), yy);
+      c.lineWidth = 4; c.strokeStyle = 'rgba(60,0,30,.8)'; c.strokeText(f.text, px(clamp(f.x, 40, 330), f.y), yy);
       const g = c.createLinearGradient(0, yy - sz, 0, yy); if (f.miss) { g.addColorStop(0, '#e8fbff'); g.addColorStop(1, '#3ef2ff'); } else { g.addColorStop(0, '#fffbe8'); g.addColorStop(1, '#ffb02e'); }
-      c.fillStyle = g; c.fillText(f.text, wx(clamp(f.x, 40, 330)), yy); c.restore();
+      c.fillStyle = g; c.fillText(f.text, px(clamp(f.x, 40, 330), f.y), yy); c.restore();
     }
     // big win banner
     if (G.banner) {
       const b = G.banner, k = easeOut(Math.min(1, b.t / 0.35)), a = b.t > 1.5 ? 1 - (b.t - 1.5) / 0.4 : 1;
-      const tx = wx(186), ty = wy(470);
+      const tx = px(186, 470), ty = py(470);
       c.save(); c.globalAlpha = clamp(a, 0, 1); c.translate(tx, ty); c.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); c.textAlign = 'center';
       c.font = `900 ${Math.round(52 * s)}px ${FONT}`;
       c.lineWidth = 6; c.strokeStyle = 'rgba(80,0,40,.85)'; c.strokeText(b.text, 0, 0);
@@ -1435,14 +1779,14 @@
     }
     if ((G.phase === 'select' && G.phaseT > 0.5) || (G.phase === 'result' && G.phaseT > 0.5)) {
       c.save(); c.globalAlpha = 0.55; c.textAlign = 'center'; c.font = `700 ${Math.round(10 * s + 2)}px ${FONT}`; c.fillStyle = '#c8bfe6';
-      c.fillText(G.phase === 'select' ? '点按棋盘可跳过' : '点按继续', wx(186), wy(612)); c.restore();
+      c.fillText(G.phase === 'select' ? '点按棋盘可跳过' : '点按继续', px(186, 612), py(612)); c.restore();
     }
     // pull hint
     if (G.phase === 'ready' && G.hint > 0.4) {
       const a = Math.min(1, (G.hint - 0.4) * 3) * (0.75 + 0.25 * Math.sin(G.t * 4));
       c.save(); c.globalAlpha = a; c.textAlign = 'center';
       c.font = `900 ${Math.round(15 * s + 3)}px ${FONT}`;
-      const tx = wx(186), ty = wy(610);
+      const tx = px(186, 610), ty = py(610);
       roundRect(c, tx - 92 * s - 20, ty - 18 * s - 8, 184 * s + 40, 26 * s + 14, 14); c.fillStyle = 'rgba(10,5,22,.75)'; c.fill();
       c.strokeStyle = 'rgba(62,242,255,.6)'; c.lineWidth = 1; c.stroke();
       c.fillStyle = '#3ef2ff'; c.fillText('按住下方向下拉，松手发射', tx, ty);
@@ -1452,26 +1796,27 @@
 
   function render() {
     const c = ctx;
+    SHX = SHY = 0;
+    if (G.shake > 0 && !RM) { SHX = (Math.random() - 0.5) * 4 * G.shake; SHY = (Math.random() - 0.5) * 4 * G.shake; }
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(staticCv, 0, 0);
-    c.setTransform(DPR, 0, 0, DPR, 0, 0);
-    // screen shake on nudge
-    if (G.shake > 0 && !RM) c.translate((Math.random() - 0.5) * 4 * G.shake, (Math.random() - 0.5) * 4 * G.shake);
-    drawTop(c);
-    c.save(); boardPath(c); c.clip();
-    drawMultiplierDisplay(c);
-    drawChannels(c);
+    if (SHX || SHY) { c.fillStyle = '#05030a'; c.fillRect(0, 0, cv.width, cv.height); }
+    c.drawImage(staticCv, Math.round(SHX * DPR), Math.round(SHY * DPR));
+    // moving parts of the board, clipped to the board outline
+    c.save();
+    c.setTransform(DPR, 0, 0, DPR, DPR * SHX, DPR * SHY); c.clip(L.clip);
+    atY(c, 150, () => drawMultiplierDisplay(c));
+    atY(c, 670, () => drawChannels(c));
     drawPinFlashes(c);
-    drawRosetteRings(c);
-    drawGate(c);
-    drawTray(c);
-    drawPlunger(c);
-    if (G.phase === 'flight') drawTrail(c);
-    if (G.phase !== 'over') drawBall(c, machine.ball, G.ballFade);
+    atY(c, 226, () => drawGate(c));
+    atY(c, 745, () => drawTray(c));
+    atY(c, 700, () => drawPlunger(c));
+    const by = machine.ball.y;
+    atY(c, by, () => { if (G.phase === 'flight') drawTrail(c); if (G.phase !== 'over') drawBall(c, machine.ball, G.ballFade); });
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawRailLights(c);
     c.restore();
-    // glass on top of everything inside the board
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(glassCv, 0, 0); c.restore();
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawTop(c);
     drawOverlays(c);
     if (G.flash > 0) { c.fillStyle = `rgba(255,220,150,${G.flash * (RM ? 0.08 : 0.18)})`; c.fillRect(0, 0, VW, VH); }
     drawDeck(c);
@@ -1507,5 +1852,5 @@
   requestAnimationFrame(t => { last = t; frame(t); });
 
   // test hook (used by the headless browser check)
-  window.__marbleRush = { G, machine, get S() { return S; }, pressStart, launchWith(p) { if (G.phase === 'ready') { G.pull = p; launch(); } } };
+  window.__marbleRush = { G, machine, get S() { return S; }, pressStart, trayState() { return { live: trayLive(), heap: trayHeap(), bodies: tray.length, inserting: T.insert, pour: T.pour, gate: +T.gate.toFixed(2) }; }, trayPayout, launchWith(p) { if (G.phase === 'ready') { G.pull = p; launch(); } } };
 })();

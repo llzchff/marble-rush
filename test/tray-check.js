@@ -1,0 +1,20 @@
+const { chromium } = require('playwright-core');
+(async () => {
+  const b = await chromium.launch({ executablePath: process.argv[2], args: ['--autoplay-policy=no-user-gesture-required'] });
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.goto('file://' + process.argv[3]); await p.waitForTimeout(1500);
+  const st = () => p.evaluate(() => Object.assign(window.__marbleRush.trayState(), { bal: window.__marbleRush.S.balance }));
+  const log = [];
+  log.push(['start', await st()]);
+  await p.evaluate(() => { window.__marbleRush.S.bet = 25; window.__marbleRush.pressStart(); });
+  await p.waitForTimeout(300); log.push(['insert+0.3s', await st()]);
+  await p.screenshot({ path: '/mnt/project-files/marble-rush/v5/docs/screenshots/v5-tray-insert.png', clip: { x: 0, y: 640, width: 390, height: 120 } });
+  await p.waitForTimeout(2700); log.push(['insert+3s', await st()]);
+  await p.evaluate(() => { const M = window.__marbleRush; M.S.balance += 150; M.trayPayout(150); });
+  await p.waitForTimeout(700); log.push(['payout+0.7s', await st()]);
+  await p.screenshot({ path: '/mnt/project-files/marble-rush/v5/docs/screenshots/v5-tray-payout.png', clip: { x: 0, y: 640, width: 390, height: 120 } });
+  await p.waitForTimeout(3000); log.push(['payout+3.7s', await st()]);
+  console.log(JSON.stringify({ log, errs }, null, 0));
+  await b.close();
+})();

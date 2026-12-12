@@ -49,9 +49,17 @@
 
     ballR: 11,           // 22 mm steel ball
     ballMass: 0.0438,    // kg (7.85 g/cm³)
-    g: 5400,             // mm/s², ≈ 9810·sin(33.4°)
-    airDrag: 0.035,      // linear drag per second (rolling + air)
-    spinDrag: 0.25,      // spin decay per second
+    // v5: the board is an explicit incline. The ball lies on the board face, so it
+    // feels g·sin(tilt) along the board and presses on it with g·cos(tilt). It rolls
+    // on that face: sliding friction turns slip into roll (solid sphere, I = 2/5·m·r²),
+    // so a freely rolling ball accelerates at 5/7·g·sin(tilt), and every bounce off a
+    // nail costs a little energy while the ball re-grips the board.
+    tiltDeg: 37.5,       // board angle from the floor
+    gEarth: 9810,        // mm/s²
+    muBoard: 0.08,       // sliding friction, steel ball on the waxed, lacquered board
+    crr: 0.0025,         // rolling resistance coefficient (steel on hard board)
+    airDrag: 0.012,      // air drag per second
+    spinDrag: 0.25,      // decay per second of the spin about the board normal
     maxSpeed: 6000,      // safety cap (mm/s); the test suite counts any hit
 
     pinR: 3.0,
@@ -75,8 +83,8 @@
     plungerMaxPull: 52,  // mm of spring compression
     plungerMinPull: 4,
     // v2: the first 5% of the player's pull takes up the spring's slack, the rest
-    // maps to 26-100% compression, so almost the whole stroke is usable
-    pullKnee: 0.05, pullFloor: 0.26,
+    // maps to 30-100% compression (v5: 30, since rolling friction costs the ball some speed in the lane), so almost the whole stroke is usable
+    pullKnee: 0.05, pullFloor: 0.30,
     plungerMass: 0.060,
     springK: 213,        // N/m in mm-kg-s units (kg/s²)
     springDamp: 0.6,
@@ -196,10 +204,14 @@
   function Machine(opts) {
     opts = opts || {};
     this.cfg = Object.assign({}, CFG, opts.cfg || {});
+    const tilt = this.cfg.tiltDeg * Math.PI / 180;
+    this.cfg.g = this.cfg.gEarth * Math.sin(tilt);    // along the board
+    this.cfg.gN = this.cfg.gEarth * Math.cos(tilt);   // pressing the ball onto the board
+    this.slipWork = 0;
     this.layout = buildLayout(this.cfg);
     this.rng = makeRng(opts.seed == null ? (Date.now() & 0xffffffff) : opts.seed);
     this.time = 0;
-    this.ball = { x: this.cfg.laneX, y: this.cfg.plungerRestY - this.cfg.ballR, vx: 0, vy: 0, w: 0, angle: 0 };
+    this.ball = { x: this.cfg.laneX, y: this.cfg.plungerRestY - this.cfg.ballR, vx: 0, vy: 0, ux: 0, uy: 0, w: 0, angle: 0, rollX: 0, rollY: 0 };
     this.plunger = { c: 0, v: 0, held: false, k: this.cfg.springK };
     this.state = 'ready';     // ready | pulling | flight | settled
     this.leftLane = false;    // ball has climbed past the lane wall top
@@ -218,7 +230,7 @@
   Machine.prototype.loadBall = function () {
     const c = this.cfg;
     this.ball.x = c.laneX; this.ball.y = c.plungerRestY + this.plunger.c - c.ballR;
-    this.ball.vx = 0; this.ball.vy = 0; this.ball.w = 0;
+    this.ball.vx = 0; this.ball.vy = 0; this.ball.ux = 0; this.ball.uy = 0; this.ball.w = 0;
     this.state = 'ready'; this.leftLane = false; this.gateArmed = false; this.result = null;
     this.settleTimer = 0; this.slowTimer = 0; this.flightTime = 0; this.nudges = 0;
     this.hitCount = 0; this.maxSpeedSeen = 0; this.escaped = false;
@@ -343,9 +355,24 @@
         if (pl.c > c.plungerMaxPull) { pl.c = c.plungerMaxPull; pl.v = 0; }
       }
       // --- ball integration (semi-implicit Euler) ---
+      // gravity along the incline
       b.vy += c.g * h;
-      const drag = 1 - c.airDrag * h;
-      b.vx *= drag; b.vy *= drag;
+      // board contact: (ux, uy) is the surface speed of the ball's roll. While it
+      // differs from (vx, vy) the ball slides and friction μ·g·cos(tilt) works on both
+      const sx = b.vx - b.ux, sy = b.vy - b.uy, sl = Math.sqrt(sx * sx + sy * sy);
+      if (sl > 1e-9) {
+        const dv = Math.min(c.muBoard * c.gN * h, sl / 3.5) / sl;   // 3.5 = 1 + m·r²/I
+        b.vx -= sx * dv; b.vy -= sy * dv;
+        b.ux += 2.5 * sx * dv; b.uy += 2.5 * sy * dv;
+        this.slipWork += sl * sl * dv;   // for the rolling-noise loudness in the game
+      }
+      // rolling resistance (constant, against the motion) plus a little air drag
+      const sp0 = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+      if (sp0 > 1e-9) {
+        const k = Math.max(0, 1 - c.crr * c.gN * h / sp0 - c.airDrag * h);
+        b.vx *= k; b.vy *= k; b.ux *= k; b.uy *= k;
+      }
+      b.rollX += b.ux * h; b.rollY += b.uy * h;
       b.w *= (1 - c.spinDrag * h);
       let sp2 = b.vx * b.vx + b.vy * b.vy;
       if (sp2 > c.maxSpeed * c.maxSpeed) { const k = c.maxSpeed / Math.sqrt(sp2); b.vx *= k; b.vy *= k; this.clamped++; }

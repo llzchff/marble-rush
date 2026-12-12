@@ -5,93 +5,93 @@
   "rounds": [
    {
     "phase": "result",
-    "ch": 1,
+    "ch": 5,
     "hit": false,
     "bal": 295
    },
    {
     "phase": "result",
-    "ch": 5,
+    "ch": 6,
     "hit": false,
     "bal": 290
    },
    {
     "phase": "result",
-    "ch": 5,
+    "ch": 2,
     "hit": false,
     "bal": 285
    }
   ]
  },
  "android": {
-  "fps": 60.8,
-  "errors": [],
-  "rounds": [
-   {
-    "phase": "result",
-    "ch": 2,
-    "hit": true,
-    "bal": 345
-   },
-   {
-    "phase": "result",
-    "ch": 4,
-    "hit": false,
-    "bal": 340
-   },
-   {
-    "phase": "result",
-    "ch": 6,
-    "hit": false,
-    "bal": 335
-   }
-  ]
- },
- "ipad": {
   "fps": 60.9,
   "errors": [],
   "rounds": [
    {
     "phase": "result",
-    "ch": 1,
-    "hit": false,
-    "bal": 295
+    "ch": 3,
+    "hit": true,
+    "bal": 305
    },
    {
     "phase": "result",
-    "ch": 0,
-    "hit": false,
-    "bal": 290
+    "ch": 6,
+    "hit": true,
+    "bal": 350
    },
    {
     "phase": "result",
-    "ch": 7,
-    "hit": false,
-    "bal": 285
+    "ch": 8,
+    "hit": true,
+    "bal": 355
    }
   ]
  },
- "desktop": {
-  "fps": 60.6,
+ "ipad": {
+  "fps": 61,
   "errors": [],
   "rounds": [
    {
     "phase": "result",
     "ch": 8,
-    "hit": false,
-    "bal": 295
+    "hit": true,
+    "bal": 315
    },
    {
     "phase": "result",
-    "ch": 4,
+    "ch": 1,
     "hit": false,
-    "bal": 290
+    "bal": 310
    },
    {
     "phase": "result",
-    "ch": 2,
+    "ch": 8,
     "hit": false,
-    "bal": 285
+    "bal": 305
+   }
+  ]
+ },
+ "desktop": {
+  "fps": 61,
+  "errors": [],
+  "rounds": [
+   {
+    "phase": "result",
+    "ch": 7,
+    "hit": true,
+    "bal": 305
+   },
+   {
+    "phase": "result",
+    "ch": 3,
+    "hit": false,
+    "bal": 300
+   },
+   {
+    "phase": "result",
+    "ch": 0,
+    "hit": true,
+    "bal": 315
    }
   ]
  }
