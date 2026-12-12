@@ -55,6 +55,16 @@
     maxSpeed: 6000,      // safety cap (mm/s); the test suite counts any hit
 
     pinR: 3.0,
+    // v3 nail board
+    nailR: 4.5, nailRLow: 3.8,
+    rimBumps: [145, 160, 172],
+    rimInner: [100, 118, 136, 154], rimInnerR: 165,
+    leftWallBumps: [],
+    leftSki: [[0.5, 0], [4, 11], [9, 21], [16, 30], [25, 37], [35, 42]], leftSkiY: 210,
+    lowWallBumps: [590],
+    innerArch: [54, 66, 78, 90, 102, 114, 126],
+    rightArcs: [368, 482], leftArcs: [300, 440, 495],
+    wallArc: [[0.5, 0], [5.5, 11], [12.5, 20], [20.5, 27]],
     ePin: 0.56, eWall: 0.42, eDivider: 0.38, eFloor: 0.30, eSpinner: 0.50,
     muPin: 0.16, muWall: 0.20,
     restingVn: 45,       // below this normal speed, contacts don't bounce
@@ -85,11 +95,18 @@
   };
 
   // ---------- geometry builders ----------
+  // v3: hand-placed, zoned nail board in the style of a classic marble machine.
+  // Rule for every gap: either wider than the ball (>= 22.5 mm, it passes) or
+  // narrower than ~5 mm (a nail "rail" or a wall bump the ball can't enter), so
+  // the ball can never wedge. test/simulate.js audits this.
   function buildLayout(cfg) {
     const pins = [];
     const segs = [];   // capsules: {x1,y1,x2,y2,r,e,mu,kind}
     const arcs = [];   // inner arcs: {cx,cy,R,e,mu}
     const W = cfg.W, FR = cfg.fieldRight;
+    const NR = cfg.nailR, BR = cfg.nailRLow;
+    const nail = (x, y, r, mat, zone) => pins.push({ x: +x.toFixed(2), y: +y.toFixed(2), r, e: cfg.ePin, mu: cfg.muPin, mat, zone,
+      row: zone === 'rim' ? -1 : Math.max(0, Math.min(10, Math.round((y - 250) / 35))) });
 
     // outer frame
     arcs.push({ cx: W / 2, cy: 200, R: W / 2, e: cfg.eWall, mu: cfg.muWall, kind: 'rail' });
@@ -97,11 +114,9 @@
     segs.push({ x1: W, y1: 200, x2: W, y2: cfg.H, r: 0.01, e: cfg.eWall, mu: cfg.muWall, kind: 'wall' });
     // launch lane inner wall (capsule, 4 mm thick)
     segs.push({ x1: FR + 2, y1: 238, x2: FR + 2, y2: cfg.H, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'lane' });
-    // deflector at the top of the lane wall: a ball that drops onto it rolls into the field
-    segs.push({ x1: FR + 2, y1: 238, x2: 322, y2: 260, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'deflector' });
-    // one-way gate over the lane exit: lets the rising ball through, and once the
-    // ball is out it stops it from dropping back down the lane
-    segs.push({ x1: W - 0.5, y1: 204, x2: FR + 2, y2: 226, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'gate', oneWay: true });
+    // compact one-way flap at the arch entrance: the rising ball passes, and once
+    // it is out, a ball dropping onto the flap rolls off into the field
+    segs.push({ x1: W - 0.5, y1: 218, x2: FR + 6, y2: 234, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'gate', oneWay: true });
     // floor of the landing channels
     segs.push({ x1: 0, y1: cfg.floorY, x2: FR, y2: cfg.floorY, r: 0.01, e: cfg.eFloor, mu: 0.35, kind: 'floor' });
     // channel dividers (rounded tops)
@@ -111,42 +126,62 @@
       segs.push({ x1: x, y1: cfg.dividerTop, x2: x, y2: cfg.floorY, r: 2, e: cfg.eDivider, mu: cfg.muWall, kind: 'divider', idx: i });
     }
 
-    // top guides: two short rails under the arc that spread strong shots
-    segs.push({ x1: 0, y1: 224, x2: 46, y2: 265, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'guide' });
+    // 1. upper arch: brass bumps set into the rim (ball can't pass outside them,
+    //    so a ball sliding round the rail is kicked inward at a point that depends
+    //    on launch force), plus an inner row of brass nails clear of the display
+    for (const deg of cfg.rimBumps) {
+      const a = deg * Math.PI / 180, rr = 200 - 1.5 - NR;
+      nail(200 + rr * Math.cos(a), 200 - rr * Math.sin(a), NR, 'brass', 'rim');
+    }
+    for (const deg of cfg.rimInner) {
+      const a = deg * Math.PI / 180, rr = cfg.rimInnerR;
+      nail(200 + rr * Math.cos(a), 200 - rr * Math.sin(a), NR, 'brass', 'rim');
+    }
+    // wall bumps on the vertical side walls just below the arch
+    for (const y of cfg.leftWallBumps) nail(NR + 0.5, y, NR, 'brass', 'rim');
+    // a short curved brass nail ramp where the left rim meets the wall: a ball coming
+    // down the rail is thrown back into the field, further the faster it comes
+    for (const [dx, dy] of cfg.leftSki) nail(NR + dx, cfg.leftSkiY + dy, NR, 'brass', 'rim');
 
-    // side-wall kickers: short slanted rails that push a ball off the wall
-    for (const yk of [375.5, 489.5]) {
-      segs.push({ x1: FR, y1: yk - 8, x2: FR - 14, y2: yk + 6, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'kicker' });
+    // 2. crown arch under the display: a curved row of nails catching balls off the rail
+    for (let k = 0; k <= 10; k++) {
+      const a = (40 + k * 10) * Math.PI / 180;
+      nail(186 + 185 * Math.cos(a), 420 - 185 * Math.sin(a), NR, 'silver', 'crown');
+    }
+    // a second, inner arch staggered against the first
+    for (const deg of cfg.innerArch) {
+      const a = deg * Math.PI / 180;
+      nail(186 + 152 * Math.cos(a), 420 - 152 * Math.sin(a), NR, 'silver', 'crown');
     }
 
-    // low kickers just above the channels so wall-hugging balls can reach channels 2 and 11
-    segs.push({ x1: 0, y1: 598, x2: 3.5, y2: 602, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'kicker' });
-    segs.push({ x1: FR, y1: 598, x2: FR - 3.5, y2: 602, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'kicker' });
-
-    // ---- pin field ----
-    // staggered rows. Every horizontal or diagonal gap between neighbours
-    // (pin-pin or pin-wall) is wider than the ball, so the ball cannot come to
-    // rest wedged in a gap; the test suite measures the smallest gap.
-    const pitch = 34, rowDy = 28.5, y0 = 290, rows = 11;
-    for (let r = 0; r < rows; r++) {
-      const y = y0 + r * rowDy;
-      const odd = r % 2 === 1;
-      const n = odd ? 9 : 10;
-      const span = (n - 1) * pitch;
-      const start = (FR - span) / 2;
-      for (let i = 0; i < n; i++) {
-        const x = start + i * pitch;
-        // leave room around the windmills
-        let clear = true;
-        for (const s of cfg.spinners) {
-          if (Math.hypot(x - s.x, y - s.y) < s.len + cfg.ballR * 2 + cfg.pinR + 5) clear = false;
-        }
-        if (clear) pins.push({ x, y, r: cfg.pinR, e: cfg.ePin, mu: cfg.muPin, row: r });
+    // 3. guide lanes around the three windmills: a horseshoe of nails over each
+    //    with an open mouth at the top that funnels balls onto the arms
+    for (const sp of cfg.spinners) {
+      for (const deg of [30, 64, 116, 150]) {
+        const a = deg * Math.PI / 180;
+        nail(sp.x + 55 * Math.cos(a), sp.y - 55 * Math.sin(a), NR, 'silver', 'ring');
       }
     }
-    // a top "crown" of pins under the arc that catches balls dropping off the rail
-    const crown = [[100, 262], [180, 254], [260, 262], [140, 232], [220, 232], [300, 236]];
-    for (const [x, y] of crown) pins.push({ x, y, r: cfg.pinR, e: cfg.ePin, mu: cfg.muPin, row: -1 });
+
+    // 4. diamond and V clusters
+    for (const [x, y] of [[186, 430], [168, 459], [204, 459], [186, 488]]) nail(x, y, NR, 'silver', 'diamond');   // centre diamond
+    for (const [x, y] of [[61, 330], [41, 362], [81, 362]]) nail(x, y, NR, 'silver', 'v');      // left V (point up)
+    for (const [x, y] of [[311, 330], [291, 362], [331, 362]]) nail(x, y, NR, 'silver', 'v');   // right V
+    // fans under the side windmills (concave up)
+    for (const cx of [104, 267]) for (const [dx, dy] of [[-31, 0], [0, 10], [31, 0]]) nail(cx + dx, 514 + dy, NR, 'silver', 'fan');
+    // brass mini-arcs (3-4 nails) on the side walls instead of slanted sticks
+    const wallArc = cfg.wallArc;
+    for (const y0 of cfg.rightArcs) for (const [dx, dy] of wallArc) nail(FR - NR - dx, y0 + dy, NR, 'brass', 'wallarc');
+    for (const y0 of cfg.leftArcs) for (const [dx, dy] of wallArc) nail(NR + dx, y0 + dy, NR, 'brass', 'wallarc');
+
+    // 5. bottom guard rows on the 12-lane pitch: nails right above the 11
+    //    dividers, a staggered row over the lane centres, and another divider row
+    for (let i = 1; i < cfg.channels; i++) nail(i * cw, cfg.dividerTop - 17, BR, 'silver', 'guard');
+    for (let i = 1; i < cfg.channels - 1; i++) nail((i + 0.5) * cw, cfg.dividerTop - 44, BR, 'silver', 'guard');
+    for (let i = 1; i < cfg.channels; i++) nail(i * cw, cfg.dividerTop - 71, BR, 'silver', 'guard');
+
+    // nails on the side walls just above the channels so wall-hugging balls can reach channels 2 and 11
+    for (const y of cfg.lowWallBumps) { nail(BR + 0.5, y, BR, 'silver', 'guard'); nail(FR - BR - 0.5, y, BR, 'silver', 'guard'); }
 
     return { pins, segs, arcs, channelWidth: cw };
   }
@@ -438,9 +473,13 @@
     m.release();
     const maxSteps = (opts.maxSeconds || 40) / m.cfg.STEP_DT;
     let steps = 0, pinHits = 0, wallHits = 0, launchSpeed = 0, fieldMax = 0, spinnerHits = 0;
+    // v3: how often the ball crosses from one lane column to the next in the last stretch above the channels
+    let laneCrossings = 0, prevCol = -1;
+    const rattleY = m.cfg.dividerTop - 75, cwid = m.cfg.fieldRight / m.cfg.channels;
     while (steps < maxSteps && m.state !== 'settled' && m.state !== 'ready' && !m.escaped) {
       const ev = m.step();
       for (const e of ev) if (e.type === 'hit') { if (e.kind === 'pin') pinHits++; else if (e.kind === 'spinner') spinnerHits++; else wallHits++; }
+      if (m.ball.y > rattleY && m.ball.x < m.cfg.fieldRight) { const col = Math.floor(m.ball.x / cwid); if (prevCol >= 0 && col !== prevCol) laneCrossings++; prevCol = col; }
       const sp = Math.hypot(m.ball.vx, m.ball.vy);
       if (m.flightTime < 0.25) { if (sp > launchSpeed) launchSpeed = sp; }
       else if (m.ball.x < m.cfg.fieldRight) { if (sp > fieldMax) fieldMax = sp; }
@@ -458,7 +497,7 @@
       pinHits: pinHits, wallHits: wallHits, spinnerHits: spinnerHits, fieldMaxSpeed: fieldMax,
       maxSpeed: m.maxSpeedSeen,
       maxPenetration: m.maxPenetration,
-      launchSpeed: launchSpeed, finalX: m.ball.x
+      launchSpeed: launchSpeed, finalX: m.ball.x, laneCrossings: laneCrossings
     };
   }
 

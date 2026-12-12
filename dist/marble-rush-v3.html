@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07060f">
-<title>弹珠狂潮 v2 · 300 弹珠挑战</title>
+<title>弹珠狂潮 v3 · 300 弹珠挑战</title>
 <meta name="claude:search" content="A physics-based marble machine arcade game in Simplified Chinese. Pull a spring plunger to launch a steel ball through a field of metal pins and spinning windmills into one of twelve channels; lit channels pay your bet times a randomly picked multiplier. Dark purple and gold cabinet with LED number displays, lit channels and a tray of marbles. Similar to a pachinko or Chinese mall marble machine.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d2dc'/%3E%3Cstop offset='1' stop-color='%23323a46'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2312081f'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
@@ -110,9 +110,9 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
           <li>用 <b>－ / ＋</b> 调整本局投入（最少 5 颗）。</li>
           <li>按 <b>开始</b>，倍率转盘停在 2× / 4× / 6× / 8× / 10× 之一，随后部分落珠槽亮灯。倍率越高，亮灯的槽越少：2× 亮 5 个，4× 亮 4 个，6× 亮 3 个，8× 亮 2 个，10× 亮 1 个。</li>
           <li>按住右下方的<b>发射杆</b>（或屏幕下半部）向下拉，松手发射钢珠。拉得越深，弹簧压缩越多，钢珠越快。</li>
-          <li>钢珠穿过钉阵和风车，最终落入 12 个槽之一。落入<b>亮灯槽</b>即可获得 <b>投入 × 倍率</b> 颗弹珠。</li>
+          <li>钢珠沿顶部铜钉弧线飞过，穿过拱形钉阵、风车护钉和对准槽口的底排钉，最终落入 12 个槽之一。落入<b>亮灯槽</b>即可获得 <b>投入 × 倍率</b> 颗弹珠。</li>
           <li>拉力条最下面一小段（约 5% 以下）只是弹簧空行程，钢珠会滑回发射道，可免费重新发射。拉力条上的白线是你上一次的拉力，方便重复好球。</li>
-          <li>技巧提示：中等力度多落在左侧，强力多落在右侧，但钉阵和三个风车会让每一次都不同。看准亮灯的位置再发力！转盘和结算时点按棋盘可以跳过动画。</li>
+          <li>技巧提示：很轻的一拉多落在右侧，稍重一点多落在左侧，大力时落点更分散、略偏左。钉阵和三个风车会让每一次都不同。看准亮灯的位置再发力！转盘和结算时点按棋盘可以跳过动画。</li>
           <li>弹珠少于 5 颗或你选择结束时，本局结算。</li>
         </ol>
         <table class="rt">
@@ -231,6 +231,16 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
     maxSpeed: 6000,      // safety cap (mm/s); the test suite counts any hit
 
     pinR: 3.0,
+    // v3 nail board
+    nailR: 4.5, nailRLow: 3.8,
+    rimBumps: [145, 160, 172],
+    rimInner: [100, 118, 136, 154], rimInnerR: 165,
+    leftWallBumps: [],
+    leftSki: [[0.5, 0], [4, 11], [9, 21], [16, 30], [25, 37], [35, 42]], leftSkiY: 210,
+    lowWallBumps: [590],
+    innerArch: [54, 66, 78, 90, 102, 114, 126],
+    rightArcs: [368, 482], leftArcs: [300, 440, 495],
+    wallArc: [[0.5, 0], [5.5, 11], [12.5, 20], [20.5, 27]],
     ePin: 0.56, eWall: 0.42, eDivider: 0.38, eFloor: 0.30, eSpinner: 0.50,
     muPin: 0.16, muWall: 0.20,
     restingVn: 45,       // below this normal speed, contacts don't bounce
@@ -261,11 +271,18 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
   };
 
   // ---------- geometry builders ----------
+  // v3: hand-placed, zoned nail board in the style of a classic marble machine.
+  // Rule for every gap: either wider than the ball (>= 22.5 mm, it passes) or
+  // narrower than ~5 mm (a nail "rail" or a wall bump the ball can't enter), so
+  // the ball can never wedge. test/simulate.js audits this.
   function buildLayout(cfg) {
     const pins = [];
     const segs = [];   // capsules: {x1,y1,x2,y2,r,e,mu,kind}
     const arcs = [];   // inner arcs: {cx,cy,R,e,mu}
     const W = cfg.W, FR = cfg.fieldRight;
+    const NR = cfg.nailR, BR = cfg.nailRLow;
+    const nail = (x, y, r, mat, zone) => pins.push({ x: +x.toFixed(2), y: +y.toFixed(2), r, e: cfg.ePin, mu: cfg.muPin, mat, zone,
+      row: zone === 'rim' ? -1 : Math.max(0, Math.min(10, Math.round((y - 250) / 35))) });
 
     // outer frame
     arcs.push({ cx: W / 2, cy: 200, R: W / 2, e: cfg.eWall, mu: cfg.muWall, kind: 'rail' });
@@ -273,11 +290,9 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
     segs.push({ x1: W, y1: 200, x2: W, y2: cfg.H, r: 0.01, e: cfg.eWall, mu: cfg.muWall, kind: 'wall' });
     // launch lane inner wall (capsule, 4 mm thick)
     segs.push({ x1: FR + 2, y1: 238, x2: FR + 2, y2: cfg.H, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'lane' });
-    // deflector at the top of the lane wall: a ball that drops onto it rolls into the field
-    segs.push({ x1: FR + 2, y1: 238, x2: 322, y2: 260, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'deflector' });
-    // one-way gate over the lane exit: lets the rising ball through, and once the
-    // ball is out it stops it from dropping back down the lane
-    segs.push({ x1: W - 0.5, y1: 204, x2: FR + 2, y2: 226, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'gate', oneWay: true });
+    // compact one-way flap at the arch entrance: the rising ball passes, and once
+    // it is out, a ball dropping onto the flap rolls off into the field
+    segs.push({ x1: W - 0.5, y1: 218, x2: FR + 6, y2: 234, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'gate', oneWay: true });
     // floor of the landing channels
     segs.push({ x1: 0, y1: cfg.floorY, x2: FR, y2: cfg.floorY, r: 0.01, e: cfg.eFloor, mu: 0.35, kind: 'floor' });
     // channel dividers (rounded tops)
@@ -287,42 +302,62 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
       segs.push({ x1: x, y1: cfg.dividerTop, x2: x, y2: cfg.floorY, r: 2, e: cfg.eDivider, mu: cfg.muWall, kind: 'divider', idx: i });
     }
 
-    // top guides: two short rails under the arc that spread strong shots
-    segs.push({ x1: 0, y1: 224, x2: 46, y2: 265, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'guide' });
+    // 1. upper arch: brass bumps set into the rim (ball can't pass outside them,
+    //    so a ball sliding round the rail is kicked inward at a point that depends
+    //    on launch force), plus an inner row of brass nails clear of the display
+    for (const deg of cfg.rimBumps) {
+      const a = deg * Math.PI / 180, rr = 200 - 1.5 - NR;
+      nail(200 + rr * Math.cos(a), 200 - rr * Math.sin(a), NR, 'brass', 'rim');
+    }
+    for (const deg of cfg.rimInner) {
+      const a = deg * Math.PI / 180, rr = cfg.rimInnerR;
+      nail(200 + rr * Math.cos(a), 200 - rr * Math.sin(a), NR, 'brass', 'rim');
+    }
+    // wall bumps on the vertical side walls just below the arch
+    for (const y of cfg.leftWallBumps) nail(NR + 0.5, y, NR, 'brass', 'rim');
+    // a short curved brass nail ramp where the left rim meets the wall: a ball coming
+    // down the rail is thrown back into the field, further the faster it comes
+    for (const [dx, dy] of cfg.leftSki) nail(NR + dx, cfg.leftSkiY + dy, NR, 'brass', 'rim');
 
-    // side-wall kickers: short slanted rails that push a ball off the wall
-    for (const yk of [375.5, 489.5]) {
-      segs.push({ x1: FR, y1: yk - 8, x2: FR - 14, y2: yk + 6, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'kicker' });
+    // 2. crown arch under the display: a curved row of nails catching balls off the rail
+    for (let k = 0; k <= 10; k++) {
+      const a = (40 + k * 10) * Math.PI / 180;
+      nail(186 + 185 * Math.cos(a), 420 - 185 * Math.sin(a), NR, 'silver', 'crown');
+    }
+    // a second, inner arch staggered against the first
+    for (const deg of cfg.innerArch) {
+      const a = deg * Math.PI / 180;
+      nail(186 + 152 * Math.cos(a), 420 - 152 * Math.sin(a), NR, 'silver', 'crown');
     }
 
-    // low kickers just above the channels so wall-hugging balls can reach channels 2 and 11
-    segs.push({ x1: 0, y1: 598, x2: 3.5, y2: 602, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'kicker' });
-    segs.push({ x1: FR, y1: 598, x2: FR - 3.5, y2: 602, r: 2, e: cfg.eWall, mu: cfg.muWall, kind: 'kicker' });
-
-    // ---- pin field ----
-    // staggered rows. Every horizontal or diagonal gap between neighbours
-    // (pin-pin or pin-wall) is wider than the ball, so the ball cannot come to
-    // rest wedged in a gap; the test suite measures the smallest gap.
-    const pitch = 34, rowDy = 28.5, y0 = 290, rows = 11;
-    for (let r = 0; r < rows; r++) {
-      const y = y0 + r * rowDy;
-      const odd = r % 2 === 1;
-      const n = odd ? 9 : 10;
-      const span = (n - 1) * pitch;
-      const start = (FR - span) / 2;
-      for (let i = 0; i < n; i++) {
-        const x = start + i * pitch;
-        // leave room around the windmills
-        let clear = true;
-        for (const s of cfg.spinners) {
-          if (Math.hypot(x - s.x, y - s.y) < s.len + cfg.ballR * 2 + cfg.pinR + 5) clear = false;
-        }
-        if (clear) pins.push({ x, y, r: cfg.pinR, e: cfg.ePin, mu: cfg.muPin, row: r });
+    // 3. guide lanes around the three windmills: a horseshoe of nails over each
+    //    with an open mouth at the top that funnels balls onto the arms
+    for (const sp of cfg.spinners) {
+      for (const deg of [30, 64, 116, 150]) {
+        const a = deg * Math.PI / 180;
+        nail(sp.x + 55 * Math.cos(a), sp.y - 55 * Math.sin(a), NR, 'silver', 'ring');
       }
     }
-    // a top "crown" of pins under the arc that catches balls dropping off the rail
-    const crown = [[100, 262], [180, 254], [260, 262], [140, 232], [220, 232], [300, 236]];
-    for (const [x, y] of crown) pins.push({ x, y, r: cfg.pinR, e: cfg.ePin, mu: cfg.muPin, row: -1 });
+
+    // 4. diamond and V clusters
+    for (const [x, y] of [[186, 430], [168, 459], [204, 459], [186, 488]]) nail(x, y, NR, 'silver', 'diamond');   // centre diamond
+    for (const [x, y] of [[61, 330], [41, 362], [81, 362]]) nail(x, y, NR, 'silver', 'v');      // left V (point up)
+    for (const [x, y] of [[311, 330], [291, 362], [331, 362]]) nail(x, y, NR, 'silver', 'v');   // right V
+    // fans under the side windmills (concave up)
+    for (const cx of [104, 267]) for (const [dx, dy] of [[-31, 0], [0, 10], [31, 0]]) nail(cx + dx, 514 + dy, NR, 'silver', 'fan');
+    // brass mini-arcs (3-4 nails) on the side walls instead of slanted sticks
+    const wallArc = cfg.wallArc;
+    for (const y0 of cfg.rightArcs) for (const [dx, dy] of wallArc) nail(FR - NR - dx, y0 + dy, NR, 'brass', 'wallarc');
+    for (const y0 of cfg.leftArcs) for (const [dx, dy] of wallArc) nail(NR + dx, y0 + dy, NR, 'brass', 'wallarc');
+
+    // 5. bottom guard rows on the 12-lane pitch: nails right above the 11
+    //    dividers, a staggered row over the lane centres, and another divider row
+    for (let i = 1; i < cfg.channels; i++) nail(i * cw, cfg.dividerTop - 17, BR, 'silver', 'guard');
+    for (let i = 1; i < cfg.channels - 1; i++) nail((i + 0.5) * cw, cfg.dividerTop - 44, BR, 'silver', 'guard');
+    for (let i = 1; i < cfg.channels; i++) nail(i * cw, cfg.dividerTop - 71, BR, 'silver', 'guard');
+
+    // nails on the side walls just above the channels so wall-hugging balls can reach channels 2 and 11
+    for (const y of cfg.lowWallBumps) { nail(BR + 0.5, y, BR, 'silver', 'guard'); nail(FR - BR - 0.5, y, BR, 'silver', 'guard'); }
 
     return { pins, segs, arcs, channelWidth: cw };
   }
@@ -614,9 +649,13 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
     m.release();
     const maxSteps = (opts.maxSeconds || 40) / m.cfg.STEP_DT;
     let steps = 0, pinHits = 0, wallHits = 0, launchSpeed = 0, fieldMax = 0, spinnerHits = 0;
+    // v3: how often the ball crosses from one lane column to the next in the last stretch above the channels
+    let laneCrossings = 0, prevCol = -1;
+    const rattleY = m.cfg.dividerTop - 75, cwid = m.cfg.fieldRight / m.cfg.channels;
     while (steps < maxSteps && m.state !== 'settled' && m.state !== 'ready' && !m.escaped) {
       const ev = m.step();
       for (const e of ev) if (e.type === 'hit') { if (e.kind === 'pin') pinHits++; else if (e.kind === 'spinner') spinnerHits++; else wallHits++; }
+      if (m.ball.y > rattleY && m.ball.x < m.cfg.fieldRight) { const col = Math.floor(m.ball.x / cwid); if (prevCol >= 0 && col !== prevCol) laneCrossings++; prevCol = col; }
       const sp = Math.hypot(m.ball.vx, m.ball.vy);
       if (m.flightTime < 0.25) { if (sp > launchSpeed) launchSpeed = sp; }
       else if (m.ball.x < m.cfg.fieldRight) { if (sp > fieldMax) fieldMax = sp; }
@@ -634,7 +673,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
       pinHits: pinHits, wallHits: wallHits, spinnerHits: spinnerHits, fieldMaxSpeed: fieldMax,
       maxSpeed: m.maxSpeedSeen,
       maxPenetration: m.maxPenetration,
-      launchSpeed: launchSpeed, finalX: m.ball.x
+      launchSpeed: launchSpeed, finalX: m.ball.x, laneCrossings: laneCrossings
     };
   }
 
@@ -1124,14 +1163,25 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
     c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke();
     c.restore();
 
-    // --- pins: chrome studs with drop shadow ---
-    const pr = CFG.pinR * s;
+    // --- nails: brass and nickel-silver pins with a cast shadow, a turned head and a sharp highlight ---
     for (const p of machine.layout.pins) {
-      const x = wx(p.x), y = wy(p.y);
-      c.beginPath(); c.arc(x + 1.6 * s, y + 2.2 * s, pr * 1.05, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.55)'; c.fill();
-      const g = c.createRadialGradient(x - pr * 0.4, y - pr * 0.45, pr * 0.1, x, y, pr * 1.1);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#d8dee8'); g.addColorStop(0.75, '#7b8494'); g.addColorStop(1, '#2d333d');
-      c.beginPath(); c.arc(x, y, pr, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+      const x = wx(p.x), y = wy(p.y), pr = (p.r || CFG.pinR) * s;
+      const brass = p.mat === 'brass';
+      // soft contact shadow on the playfield (light from upper left)
+      const sh = c.createRadialGradient(x + pr * 0.55, y + pr * 0.75, pr * 0.2, x + pr * 0.55, y + pr * 0.75, pr * 1.9);
+      sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = sh; c.beginPath(); c.arc(x + pr * 0.55, y + pr * 0.75, pr * 1.9, 0, Math.PI * 2); c.fill();
+      // dark rim of the nail head
+      c.beginPath(); c.arc(x, y, pr, 0, Math.PI * 2); c.fillStyle = brass ? '#4a2a05' : '#262b34'; c.fill();
+      // domed head
+      const g = c.createRadialGradient(x - pr * 0.35, y - pr * 0.4, pr * 0.05, x, y, pr * 0.95);
+      if (brass) { g.addColorStop(0, '#fff6cf'); g.addColorStop(0.25, '#ffd773'); g.addColorStop(0.6, '#c58a1c'); g.addColorStop(1, '#6b3f07'); }
+      else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#e3e8f0'); g.addColorStop(0.68, '#8d96a6'); g.addColorStop(1, '#3a404b'); }
+      c.beginPath(); c.arc(x, y, pr * 0.9, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+      // turned ring and specular dot
+      c.lineWidth = Math.max(0.6, pr * 0.12); c.strokeStyle = brass ? 'rgba(255,236,170,.45)' : 'rgba(255,255,255,.35)';
+      c.beginPath(); c.arc(x, y, pr * 0.55, Math.PI * 0.95, Math.PI * 1.75); c.stroke();
+      c.beginPath(); c.arc(x - pr * 0.38, y - pr * 0.42, Math.max(0.6, pr * 0.2), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
     }
 
     // --- glass overlay (drawn on top every frame) ---
@@ -1675,8 +1725,8 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
         if (e.kind === 'pin') {
           const p = machine.layout.pins[e.idx];
           G.pinFlash[e.idx] = Math.min(1, 0.4 + v);
-          // pitch from the pin's row and column: each pin rings slightly differently
-          const f = 1250 + (10 - Math.max(0, p.row)) * 55 + (p.x % 34) * 4 + (p.row < 0 ? 300 : 0);
+          // pitch from the nail's height, position and material: each nail rings slightly differently
+          const f = 1150 + (10 - Math.max(0, p.row)) * 55 + ((p.x * 7) % 40) * 3 + (p.mat === 'brass' ? -140 : 120) + (p.row < 0 ? 260 : 0);
           Audio.metal(f, v, 0.4 + v * 0.6, pan);
           if (v > 0.55) vibe(6);
         } else if (e.kind === 'divider') { Audio.metal(820 + e.idx * 20, v * 0.8, 0.5, pan); }
@@ -1907,7 +1957,7 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
     c.save(); c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < pins.length; i++) {
       const f = G.pinFlash[i]; if (f <= 0.01) continue;
-      const x = wx(pins[i].x), y = wy(pins[i].y), r = (5 + 9 * f) * s;
+      const x = wx(pins[i].x), y = wy(pins[i].y), r = ((pins[i].r || 3) + 2 + 9 * f) * s;
       const g = c.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, `rgba(255,240,200,${0.9 * f})`); g.addColorStop(0.4, `rgba(255,61,127,${0.45 * f})`); g.addColorStop(1, 'rgba(255,61,127,0)');
       c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
@@ -1964,14 +2014,18 @@ body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-sele
     const g = machine.layout.segs.find(q => q.kind === 'gate');
     if (!g) return;
     const open = !machine.gateArmed && G.phase === 'flight';
+    // compact one-way flap hinged at the cabinet wall; it lifts while the ball comes up the lane
     c.save(); c.lineCap = 'round';
-    c.translate(wx(g.x2), wy(g.y2));
-    const ang = Math.atan2(g.y1 - g.y2, g.x1 - g.x2) + (open ? -0.9 : 0);
+    c.translate(wx(g.x1), wy(g.y1));
+    const ang = Math.atan2(g.y2 - g.y1, g.x2 - g.x1) + (open ? 0.9 : 0);
     const len = Math.hypot(g.x1 - g.x2, g.y1 - g.y2) * s;
     c.rotate(ang);
     c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0);
+    c.lineWidth = 6 * s; c.strokeStyle = 'rgba(0,0,0,.5)'; c.stroke();
     c.lineWidth = 4 * s; c.strokeStyle = chromeGrad(c, 0, -3, 0, 3); c.stroke();
     c.lineWidth = 1; c.strokeStyle = '#ffd36a'; c.stroke();
+    const hg = c.createRadialGradient(-1 * s, -1 * s, 0, 0, 0, 4 * s); hg.addColorStop(0, '#fff2c0'); hg.addColorStop(1, '#8a5a12');
+    c.beginPath(); c.arc(0, 0, 3.6 * s, 0, Math.PI * 2); c.fillStyle = hg; c.fill();
     c.restore();
   }
 

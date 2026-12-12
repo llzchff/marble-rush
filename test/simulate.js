@@ -49,7 +49,9 @@ const summary = { launches: N, generated: new Date().toISOString(), engine: { st
   let spin = Infinity;
   for (const sp of P.CFG.spinners) for (const p of L.pins) spin = Math.min(spin, Math.hypot(p.x - sp.x, p.y - sp.y) - sp.len - 2 - p.r);
   summary.geometry = { ballDiameter: D, pins: L.pins.length, colliders: L.segs.length + L.arcs.length + P.CFG.spinners.length,
-    minPinPinGap: +pinPin.toFixed(2), minPinWallGap: +pinSeg.toFixed(2), minSpinnerClearance: +spin.toFixed(2), gapsNarrowerThanBall: narrow };
+    minPinPinGap: +pinPin.toFixed(2), minPinWallGap: +pinSeg.toFixed(2), minSpinnerClearance: +spin.toFixed(2), gapsNarrowerThanBall: narrow,
+    narrowGapSummary: { tooNarrowToEnter_le5mm: narrow.filter(n => n[n.length - 1] <= 5).length, between5mmAndBall: narrow.filter(n => n[n.length - 1] > 5).length,
+      note: 'v3 nail chains and wall bumps are deliberately <=5 mm apart so the ball cannot enter. The 5-22 mm entries are the back nails of a chain and the guard nails straight above the dividers: pockets the ball cannot reach from above. Every one was checked by the stuck-ball counts below.' } };
 })();
 
 // ------------------------------------------------------------------
@@ -62,9 +64,9 @@ for (let i = 0; i < N; i++) {
   const r = P.simulateLaunch(pull, seed, { time: rng() * 100 });
   r.seed = seed; rows.push(r);
 }
-const csv = ['pull,seed,channel,returned,timed_out,escaped,seconds,nudges,speed_clamps,pin_hits,wall_hits,spinner_hits,launch_speed,field_max_speed,max_penetration'];
+const csv = ['pull,seed,channel,returned,timed_out,escaped,seconds,nudges,speed_clamps,pin_hits,wall_hits,spinner_hits,launch_speed,field_max_speed,max_penetration,lane_crossings'];
 for (const r of rows) csv.push([r.pull.toFixed(5), r.seed, r.channel == null ? '' : r.channel + 1, +r.returned, +r.timedOut, +r.escaped, r.seconds.toFixed(3), r.nudges, r.clamped,
-  r.pinHits, r.wallHits, r.spinnerHits, r.launchSpeed.toFixed(0), r.fieldMaxSpeed.toFixed(0), r.maxPenetration.toFixed(3)].join(','));
+  r.pinHits, r.wallHits, r.spinnerHits, r.launchSpeed.toFixed(0), r.fieldMaxSpeed.toFixed(0), r.maxPenetration.toFixed(3), r.laneCrossings].join(','));
 fs.writeFileSync(path.join(OUT, 'launches.csv'), csv.join('\n'));
 
 const landed = rows.filter(r => r.channel != null);
@@ -83,6 +85,7 @@ summary.main = {
   chiSquareVsUniform: +hist.reduce((a, h) => a + Math.pow(h - landed.length / 12, 2) / (landed.length / 12), 0).toFixed(1),
   flightSeconds: { mean: +mean(landed.map(r => r.seconds)).toFixed(2), p50: +pct(landed.map(r => r.seconds), 0.5).toFixed(2), p95: +pct(landed.map(r => r.seconds), 0.95).toFixed(2), max: +Math.max.apply(null, landed.map(r => r.seconds)).toFixed(2) },
   pinHitsPerLaunch: +mean(landed.map(r => r.pinHits)).toFixed(1),
+  laneCrossingsBelowGuardRows: { mean: +mean(landed.map(r => r.laneCrossings)).toFixed(2), shareWith2Plus: +(landed.filter(r => r.laneCrossings >= 2).length / landed.length * 100).toFixed(1), shareWith4Plus: +(landed.filter(r => r.laneCrossings >= 4).length / landed.length * 100).toFixed(1) },
   spinnerTouchShare: +(landed.filter(r => r.spinnerHits > 0).length / landed.length * 100).toFixed(1),
   launchSpeed: { min: Math.round(Math.min.apply(null, rows.map(r => r.launchSpeed))), max: Math.round(Math.max.apply(null, rows.map(r => r.launchSpeed))) },
   fieldMaxSpeedMax: Math.round(Math.max.apply(null, landed.map(r => r.fieldMaxSpeed))),

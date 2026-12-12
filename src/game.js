@@ -425,14 +425,25 @@
     c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke();
     c.restore();
 
-    // --- pins: chrome studs with drop shadow ---
-    const pr = CFG.pinR * s;
+    // --- nails: brass and nickel-silver pins with a cast shadow, a turned head and a sharp highlight ---
     for (const p of machine.layout.pins) {
-      const x = wx(p.x), y = wy(p.y);
-      c.beginPath(); c.arc(x + 1.6 * s, y + 2.2 * s, pr * 1.05, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.55)'; c.fill();
-      const g = c.createRadialGradient(x - pr * 0.4, y - pr * 0.45, pr * 0.1, x, y, pr * 1.1);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#d8dee8'); g.addColorStop(0.75, '#7b8494'); g.addColorStop(1, '#2d333d');
-      c.beginPath(); c.arc(x, y, pr, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+      const x = wx(p.x), y = wy(p.y), pr = (p.r || CFG.pinR) * s;
+      const brass = p.mat === 'brass';
+      // soft contact shadow on the playfield (light from upper left)
+      const sh = c.createRadialGradient(x + pr * 0.55, y + pr * 0.75, pr * 0.2, x + pr * 0.55, y + pr * 0.75, pr * 1.9);
+      sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = sh; c.beginPath(); c.arc(x + pr * 0.55, y + pr * 0.75, pr * 1.9, 0, Math.PI * 2); c.fill();
+      // dark rim of the nail head
+      c.beginPath(); c.arc(x, y, pr, 0, Math.PI * 2); c.fillStyle = brass ? '#4a2a05' : '#262b34'; c.fill();
+      // domed head
+      const g = c.createRadialGradient(x - pr * 0.35, y - pr * 0.4, pr * 0.05, x, y, pr * 0.95);
+      if (brass) { g.addColorStop(0, '#fff6cf'); g.addColorStop(0.25, '#ffd773'); g.addColorStop(0.6, '#c58a1c'); g.addColorStop(1, '#6b3f07'); }
+      else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#e3e8f0'); g.addColorStop(0.68, '#8d96a6'); g.addColorStop(1, '#3a404b'); }
+      c.beginPath(); c.arc(x, y, pr * 0.9, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+      // turned ring and specular dot
+      c.lineWidth = Math.max(0.6, pr * 0.12); c.strokeStyle = brass ? 'rgba(255,236,170,.45)' : 'rgba(255,255,255,.35)';
+      c.beginPath(); c.arc(x, y, pr * 0.55, Math.PI * 0.95, Math.PI * 1.75); c.stroke();
+      c.beginPath(); c.arc(x - pr * 0.38, y - pr * 0.42, Math.max(0.6, pr * 0.2), 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
     }
 
     // --- glass overlay (drawn on top every frame) ---
@@ -976,8 +987,8 @@
         if (e.kind === 'pin') {
           const p = machine.layout.pins[e.idx];
           G.pinFlash[e.idx] = Math.min(1, 0.4 + v);
-          // pitch from the pin's row and column: each pin rings slightly differently
-          const f = 1250 + (10 - Math.max(0, p.row)) * 55 + (p.x % 34) * 4 + (p.row < 0 ? 300 : 0);
+          // pitch from the nail's height, position and material: each nail rings slightly differently
+          const f = 1150 + (10 - Math.max(0, p.row)) * 55 + ((p.x * 7) % 40) * 3 + (p.mat === 'brass' ? -140 : 120) + (p.row < 0 ? 260 : 0);
           Audio.metal(f, v, 0.4 + v * 0.6, pan);
           if (v > 0.55) vibe(6);
         } else if (e.kind === 'divider') { Audio.metal(820 + e.idx * 20, v * 0.8, 0.5, pan); }
@@ -1208,7 +1219,7 @@
     c.save(); c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < pins.length; i++) {
       const f = G.pinFlash[i]; if (f <= 0.01) continue;
-      const x = wx(pins[i].x), y = wy(pins[i].y), r = (5 + 9 * f) * s;
+      const x = wx(pins[i].x), y = wy(pins[i].y), r = ((pins[i].r || 3) + 2 + 9 * f) * s;
       const g = c.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, `rgba(255,240,200,${0.9 * f})`); g.addColorStop(0.4, `rgba(255,61,127,${0.45 * f})`); g.addColorStop(1, 'rgba(255,61,127,0)');
       c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
@@ -1265,14 +1276,18 @@
     const g = machine.layout.segs.find(q => q.kind === 'gate');
     if (!g) return;
     const open = !machine.gateArmed && G.phase === 'flight';
+    // compact one-way flap hinged at the cabinet wall; it lifts while the ball comes up the lane
     c.save(); c.lineCap = 'round';
-    c.translate(wx(g.x2), wy(g.y2));
-    const ang = Math.atan2(g.y1 - g.y2, g.x1 - g.x2) + (open ? -0.9 : 0);
+    c.translate(wx(g.x1), wy(g.y1));
+    const ang = Math.atan2(g.y2 - g.y1, g.x2 - g.x1) + (open ? 0.9 : 0);
     const len = Math.hypot(g.x1 - g.x2, g.y1 - g.y2) * s;
     c.rotate(ang);
     c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0);
+    c.lineWidth = 6 * s; c.strokeStyle = 'rgba(0,0,0,.5)'; c.stroke();
     c.lineWidth = 4 * s; c.strokeStyle = chromeGrad(c, 0, -3, 0, 3); c.stroke();
     c.lineWidth = 1; c.strokeStyle = '#ffd36a'; c.stroke();
+    const hg = c.createRadialGradient(-1 * s, -1 * s, 0, 0, 0, 4 * s); hg.addColorStop(0, '#fff2c0'); hg.addColorStop(1, '#8a5a12');
+    c.beginPath(); c.arc(0, 0, 3.6 * s, 0, Math.PI * 2); c.fillStyle = hg; c.fill();
     c.restore();
   }
 
