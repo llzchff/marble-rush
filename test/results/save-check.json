@@ -1,0 +1,28 @@
+{
+ "saveRestore": {
+  "balance": 8,
+  "launches": 40,
+  "pending": 0,
+  "expected": "balance 8 and launches 40 kept (v5 reset this to a new 300 game)"
+ },
+ "reloadDuringPayout": {
+  "balanceAfterBet": 3,
+  "afterRound": {
+   "payStillToShowAtReload": 10,
+   "bal": 13,
+   "hit": true,
+   "win": 10,
+   "shown": 3
+  },
+  "afterReload": {
+   "bal": 13,
+   "shown": 13
+  },
+  "consistent": true
+ },
+ "restartDuringPayout": {
+  "balance": 300,
+  "shown": 300,
+  "payLeft": 0
+ }
+}

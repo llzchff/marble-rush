@@ -11,7 +11,7 @@ const { chromium } = require('playwright-core');
   await p.waitForTimeout(300); log.push(['insert+0.3s', await st()]);
   await p.screenshot({ path: '/mnt/project-files/marble-rush/v5/docs/screenshots/v5-tray-insert.png', clip: { x: 0, y: 640, width: 390, height: 120 } });
   await p.waitForTimeout(2700); log.push(['insert+3s', await st()]);
-  await p.evaluate(() => { const M = window.__marbleRush; M.S.balance += 150; M.trayPayout(150); });
+  await p.evaluate(() => { const M = window.__marbleRush; M.payTest(150); });
   await p.waitForTimeout(700); log.push(['payout+0.7s', await st()]);
   await p.screenshot({ path: '/mnt/project-files/marble-rush/v5/docs/screenshots/v5-tray-payout.png', clip: { x: 0, y: 640, width: 390, height: 120 } });
   await p.waitForTimeout(3000); log.push(['payout+3.7s', await st()]);

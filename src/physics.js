@@ -69,9 +69,9 @@
     rimInner: [100, 118, 136, 154], rimInnerR: 165,
     leftWallBumps: [],
     leftSki: [[0.5, 0], [4, 11], [9, 21], [16, 30], [25, 37], [35, 42]], leftSkiY: 210,
-    lowWallBumps: [590],
+    lowWallBumps: [589],
     innerArch: [54, 66, 78, 90, 102, 114, 126],
-    rightArcs: [368, 482], leftArcs: [300, 440, 495],
+    rightArcs: [366, 507], leftArcs: [300, 440, 495],
     wallArc: [[0.5, 0], [5.5, 11], [12.5, 20], [20.5, 27]],
     ePin: 0.56, eWall: 0.42, eDivider: 0.38, eFloor: 0.30,
     muPin: 0.16, muWall: 0.20,
@@ -100,7 +100,9 @@
       { x: 268, y: 455 },
       { x: 186, y: 352 }
     ],
-    rosetteR: 32
+    rosetteR: 32,
+    // fans under the side rosettes
+    fanXs: [110, 262], fanY: 521, fanPts: [[-38, 0], [0, 4], [38, 0]]   // v6 spread pass: outer nails ±38 (was ±33), middle +4 (was +6); v5: x 104/267, y 514, ±31, +10
   };
 
   // ---------- geometry builders ----------
@@ -182,7 +184,7 @@
     for (const [x, y] of [[61, 330], [41, 362], [81, 362]]) nail(x, y, NR, 'silver', 'v');      // left V (point up)
     for (const [x, y] of [[311, 330], [291, 362], [331, 362]]) nail(x, y, NR, 'silver', 'v');   // right V
     // fans under the side rosettes (concave up)
-    for (const cx of [104, 267]) for (const [dx, dy] of [[-31, 0], [0, 10], [31, 0]]) nail(cx + dx, 514 + dy, NR, 'silver', 'fan');
+    for (const cx of cfg.fanXs) for (const [dx, dy] of cfg.fanPts) nail(cx + dx, cfg.fanY + dy, NR, 'silver', 'fan');
     // brass mini-arcs (3-4 nails) on the side walls instead of slanted sticks
     const wallArc = cfg.wallArc;
     for (const y0 of cfg.rightArcs) for (const [dx, dy] of wallArc) nail(FR - NR - dx, y0 + dy, NR, 'brass', 'wallarc');
@@ -197,6 +199,8 @@
     // nails on the side walls just above the channels so wall-hugging balls can reach channels 2 and 11
     for (const y of cfg.lowWallBumps) { nail(BR + 0.5, y, BR, 'silver', 'guard'); nail(FR - BR - 0.5, y, BR, 'silver', 'guard'); }
 
+    // v6 spread pass: extra silver nails placed to even out the channel spread
+    for (const [x, y, r] of (cfg.extraPins || [])) nail(x, y, r || NR, 'silver', 'spread');
     return { pins, segs, arcs, channelWidth: cw };
   }
 

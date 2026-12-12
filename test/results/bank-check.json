@@ -1,0 +1,200 @@
+{
+ "scenarios": [
+  {
+   "name": "299+1",
+   "ok": true,
+   "got": {
+    "total": 410,
+    "tray": 110,
+    "baskets": [
+     0,
+     300
+    ],
+    "full": 1,
+    "receiving": 0
+   },
+   "expect": {
+    "total": 410,
+    "full": 1,
+    "receiving": 0,
+    "baskets": [
+     0,
+     300
+    ]
+   }
+  },
+  {
+   "name": "300+1",
+   "ok": true,
+   "got": {
+    "total": 411,
+    "tray": 110,
+    "baskets": [
+     1,
+     300
+    ],
+    "full": 1,
+    "receiving": 1
+   },
+   "expect": {
+    "total": 411,
+    "full": 1,
+    "receiving": 1,
+    "baskets": [
+     1,
+     300
+    ]
+   }
+  },
+  {
+   "name": "295+150",
+   "ok": true,
+   "got": {
+    "total": 555,
+    "tray": 110,
+    "baskets": [
+     145,
+     300
+    ],
+    "full": 1,
+    "receiving": 145
+   },
+   "expect": {
+    "total": 555,
+    "full": 1,
+    "receiving": 145,
+    "baskets": [
+     145,
+     300
+    ]
+   }
+  },
+  {
+   "name": "599+1000",
+   "ok": true,
+   "got": {
+    "total": 1709,
+    "tray": 110,
+    "baskets": [
+     99,
+     300,
+     300,
+     300,
+     300,
+     300
+    ],
+    "full": 5,
+    "receiving": 99
+   },
+   "expect": {
+    "total": 1709,
+    "full": 5,
+    "receiving": 99
+   }
+  },
+  {
+   "name": "600 insert 100",
+   "ok": true,
+   "got": {
+    "total": 500,
+    "tray": 0,
+    "baskets": [
+     300,
+     200
+    ],
+    "full": 1,
+    "receiving": 300
+   },
+   "expect": {
+    "total": 500,
+    "tray": 0,
+    "baskets": [
+     300,
+     200
+    ]
+   },
+   "pouredFrom": 1
+  },
+  {
+   "name": "partial first (40 before 120 and 300)",
+   "ok": true,
+   "got": {
+    "total": 460,
+    "tray": 0,
+    "baskets": [
+     120,
+     300,
+     40
+    ],
+    "full": 1,
+    "receiving": 120
+   },
+   "expect": {
+    "total": 460
+   },
+   "source": 40
+  },
+  {
+   "name": "5 left, insert all, reload",
+   "ok": true,
+   "got": {
+    "total": 5,
+    "tray": 5,
+    "baskets": [
+     0
+    ],
+    "full": 0,
+    "receiving": 0
+   },
+   "expect": {
+    "total": 5,
+    "tray": 5
+   }
+  },
+  {
+   "name": "reload during payout (290 + tray 100, win 150)",
+   "ok": true,
+   "got": {
+    "total": 540,
+    "tray": 110,
+    "baskets": [
+     130,
+     300
+    ],
+    "full": 1,
+    "receiving": 130
+   },
+   "expect": {
+    "total": 540,
+    "tray": 110
+   }
+  },
+  {
+   "name": "reload during swap",
+   "ok": true,
+   "got": {
+    "total": 710,
+    "tray": 110,
+    "baskets": [
+     0,
+     300,
+     300
+    ],
+    "full": 2,
+    "receiving": 0
+   },
+   "expect": {
+    "total": 710,
+    "full": 2,
+    "receiving": 0
+   }
+  }
+ ],
+ "fuzz": {
+  "ops": 20000,
+  "violations": 0,
+  "finalTotal": 1057370,
+  "expected": 1057370,
+  "maxBaskets": 3608
+ }
+}

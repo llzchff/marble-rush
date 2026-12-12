@@ -1,0 +1,52 @@
+{
+ "auto": {
+  "errs": [
+   "warning: [.WebGL-0xc8c003b6400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0xc8c003b6400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0xc8c003b6400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "warning: [.WebGL-0xc8c003b6400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "info": {
+   "calls": 446,
+   "tris": 575198,
+   "quality": "medium",
+   "pixelRatio": 1.5,
+   "cube": 64,
+   "shelf": false,
+   "marbles": 300,
+   "baskets": 2,
+   "moving": 2,
+   "topSlots": 172
+  }
+ },
+ "high": {
+  "errs": [],
+  "info": {
+   "calls": 448,
+   "tris": 684926,
+   "quality": "high",
+   "pixelRatio": 2,
+   "cube": 128,
+   "shelf": false,
+   "marbles": 300,
+   "baskets": 2,
+   "moving": 2,
+   "topSlots": 172
+  }
+ },
+ "low": {
+  "errs": [],
+  "info": {
+   "calls": 183,
+   "tris": 256839,
+   "quality": "low",
+   "pixelRatio": 1,
+   "cube": 0,
+   "shelf": false,
+   "marbles": 300,
+   "baskets": 2,
+   "moving": 2,
+   "topSlots": 172
+  }
+ }
+}

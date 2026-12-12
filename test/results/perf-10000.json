@@ -1,0 +1,62 @@
+{
+ "note": "Headless Chromium, SwiftShader software WebGL, 4-core cloud VM. Not a phone or GPU.",
+ "idle300": {
+  "fps": 1.49,
+  "info": {
+   "calls": 448,
+   "tris": 669982,
+   "quality": "high",
+   "pixelRatio": 1,
+   "cube": 128,
+   "shelf": false,
+   "marbles": 300,
+   "baskets": 2,
+   "moving": 2,
+   "topSlots": 172
+  }
+ },
+ "payout10000": {
+  "gameSeconds": 75.5,
+  "logicMsPerGameSecond": 2.9,
+  "worstHalfSecondMs": 8.9,
+  "violations": 0,
+  "after": {
+   "total": 10300,
+   "tray": 110,
+   "full": 33,
+   "baskets": 35,
+   "ok": true
+  }
+ },
+ "idle10300": {
+  "fps": 1.13,
+  "info": {
+   "calls": 448,
+   "tris": 3144562,
+   "quality": "high",
+   "pixelRatio": 1,
+   "cube": 128,
+   "shelf": false,
+   "marbles": 1993,
+   "baskets": 35,
+   "moving": 0,
+   "topSlots": 172
+  }
+ },
+ "basketView10300": {
+  "fps": 0.7,
+  "info": {
+   "calls": 474,
+   "tris": 3144790,
+   "quality": "high",
+   "pixelRatio": 1,
+   "cube": 128,
+   "shelf": false,
+   "marbles": 1993,
+   "baskets": 35,
+   "moving": 0,
+   "topSlots": 172
+  }
+ },
+ "errors": []
+}

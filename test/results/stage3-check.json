@@ -1,0 +1,189 @@
+{
+ "note": "Headless Chromium + SwiftShader software WebGL on a cloud VM. Not a phone, not a GPU.",
+ "generated": "2026-12-12T14:29:11.487Z",
+ "rounds": {
+  "played": 100,
+  "wins": 17,
+  "startBal": 300,
+  "bad": [],
+  "gameSeconds": 771.1,
+  "stuck": 0,
+  "ended": null,
+  "endBal": 150,
+  "final": {
+   "balance": 150,
+   "total": 150,
+   "tray": 40,
+   "baskets": [
+    10,
+    100
+   ],
+   "owed": 0,
+   "full": 0,
+   "trayBodies": 40,
+   "dq": 0,
+   "cq": 0,
+   "pourFlights": 0,
+   "chuteFlights": 0,
+   "inserting": 0,
+   "trayMatches": true,
+   "ok": true,
+   "pour": null,
+   "swap": false,
+   "hop": false,
+   "forced": 0,
+   "pending": 0
+  }
+ },
+ "skip": {
+  "before": 150,
+  "owedAtSkip": 384,
+  "gameSecondsAfterSkip": 0,
+  "after": 550,
+  "expected": 550,
+  "violations": 0,
+  "ok": true
+ },
+ "nextDuringPayout": {
+  "before": 550,
+  "phaseBefore": "idle",
+  "phaseAfterPress": "select",
+  "queued": false,
+  "reached": "ready",
+  "after": 745,
+  "total": 745,
+  "violations": 0,
+  "ok": true
+ },
+ "reloadDuringSwap": {
+  "swapState": {
+   "swapping": true,
+   "balance": 1445,
+   "census": {
+    "balance": 1445,
+    "total": 1445,
+    "tray": 110,
+    "baskets": [
+     0,
+     100,
+     300,
+     300
+    ],
+    "owed": 635,
+    "full": 2,
+    "trayBodies": 110,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": true,
+    "hop": true,
+    "forced": 0,
+    "pending": 0
+   },
+   "gameSeconds": 4.7
+  },
+  "afterReload": {
+   "atLoad": {
+    "balance": 1445,
+    "total": 1445,
+    "tray": 110,
+    "baskets": [
+     35,
+     100,
+     300,
+     300,
+     300,
+     300
+    ],
+    "owed": 0,
+    "full": 4,
+    "trayBodies": 110,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 0
+   },
+   "settled": {
+    "balance": 1445,
+    "total": 1445,
+    "tray": 110,
+    "baskets": [
+     35,
+     100,
+     300,
+     300,
+     300,
+     300
+    ],
+    "owed": 0,
+    "full": 4,
+    "trayBodies": 110,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 0
+   }
+  },
+  "ok": true
+ },
+ "fps": {
+  "idle": 0.87,
+  "payout": 0.97,
+  "basketView": 0.92,
+  "ballInFlight": 0.47,
+  "replay": 0.56,
+  "replayPhase": "replay",
+  "powerOff": 0.8
+ },
+ "finalCensus": {
+  "balance": 1740,
+  "total": 1740,
+  "tray": 105,
+  "baskets": [
+   35,
+   100,
+   300,
+   300,
+   300,
+   300,
+   300
+  ],
+  "owed": 0,
+  "full": 5,
+  "trayBodies": 105,
+  "dq": 0,
+  "cq": 0,
+  "pourFlights": 0,
+  "chuteFlights": 0,
+  "inserting": 0,
+  "trayMatches": true,
+  "ok": true,
+  "pour": null,
+  "swap": false,
+  "hop": false,
+  "forced": 0,
+  "pending": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,30 @@
+{
+ "a": {
+  "start": 300,
+  "phaseWithoutInsert": "idle",
+  "afterSeven": {
+   "balance": 293,
+   "pending": 7,
+   "ok": true
+  },
+  "settled": {
+   "inserting": 0,
+   "ok": true
+  },
+  "bet": 7,
+  "phase": "ready"
+ },
+ "visible": "block",
+ "reload": {
+  "balance": 290,
+  "pending": 3,
+  "total": 290
+ },
+ "afterReload": {
+  "balance": 293,
+  "total": 293,
+  "ok": true,
+  "mode": "none"
+ },
+ "errors": []
+}

@@ -1,0 +1,19 @@
+{
+ "classic": {
+  "phase": "result",
+  "floaters": 1,
+  "particles": 0,
+  "banner": true,
+  "overlayPixels": 9551,
+  "censusOk": true
+ },
+ "real": {
+  "phase": "result",
+  "floaters": 1,
+  "particles": 0,
+  "banner": false,
+  "overlayPixels": 0,
+  "censusOk": true
+ },
+ "errors": []
+}

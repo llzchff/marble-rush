@@ -1,0 +1,142 @@
+{
+ "skip": [
+  {
+   "win": 400,
+   "before": 300,
+   "owedAtSkip": 384,
+   "owedRightAfterSkip": 0,
+   "inAirRightAfterSkip": 6,
+   "secondsUntilAllLanded": 1.2,
+   "after": 700,
+   "expected": 700,
+   "baskets": [
+    90,
+    200,
+    300
+   ],
+   "full": 1,
+   "overCap": 0,
+   "violations": 0,
+   "ok": true
+  },
+  {
+   "win": 1000,
+   "before": 700,
+   "owedAtSkip": 984,
+   "owedRightAfterSkip": 0,
+   "inAirRightAfterSkip": 9,
+   "secondsUntilAllLanded": 1.2,
+   "after": 1700,
+   "expected": 1700,
+   "baskets": [
+    190,
+    200,
+    300,
+    300,
+    300,
+    300
+   ],
+   "full": 4,
+   "overCap": 0,
+   "violations": 0,
+   "ok": true
+  },
+  {
+   "win": 2500,
+   "before": 1700,
+   "owedAtSkip": 2484,
+   "owedRightAfterSkip": 0,
+   "inAirRightAfterSkip": 9,
+   "secondsUntilAllLanded": 1.2,
+   "after": 4200,
+   "expected": 4200,
+   "baskets": [
+    290,
+    200,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "full": 12,
+   "overCap": 0,
+   "violations": 0,
+   "ok": true
+  }
+ ],
+ "quality": [
+  {
+   "pref": "low",
+   "now": "low",
+   "info": {
+    "calls": 183,
+    "tris": 1725263,
+    "quality": "low",
+    "pixelRatio": 1,
+    "cube": 0,
+    "shelf": false,
+    "marbles": 2724,
+    "baskets": 14,
+    "moving": 14,
+    "topSlots": 172
+   }
+  },
+  {
+   "pref": "medium",
+   "now": "medium",
+   "info": {
+    "calls": 189,
+    "tris": 2496935,
+    "quality": "medium",
+    "pixelRatio": 1,
+    "cube": 64,
+    "shelf": false,
+    "marbles": 2724,
+    "baskets": 14,
+    "moving": 14,
+    "topSlots": 172
+   }
+  },
+  {
+   "pref": "high",
+   "now": "high",
+   "info": {
+    "calls": 191,
+    "tris": 3201575,
+    "quality": "high",
+    "pixelRatio": 1,
+    "cube": 128,
+    "shelf": false,
+    "marbles": 2724,
+    "baskets": 14,
+    "moving": 14,
+    "topSlots": 172
+   }
+  },
+  {
+   "pref": "auto",
+   "now": "medium",
+   "info": {
+    "calls": 189,
+    "tris": 2496935,
+    "quality": "medium",
+    "pixelRatio": 1,
+    "cube": 64,
+    "shelf": false,
+    "marbles": 2724,
+    "baskets": 14,
+    "moving": 14,
+    "topSlots": 172
+   }
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,302 @@
+{
+ "note": "Headless Chromium + SwiftShader software WebGL on a 4-core cloud VM. Not a phone, not a GPU.",
+ "steps": {
+  "start": {
+   "balance": 300,
+   "total": 300,
+   "tray": 0,
+   "baskets": [
+    0,
+    300
+   ],
+   "owed": 0,
+   "full": 1,
+   "trayBodies": 0,
+   "dq": 0,
+   "cq": 0,
+   "pourFlights": 0,
+   "chuteFlights": 0,
+   "inserting": 0,
+   "trayMatches": true,
+   "ok": true,
+   "pour": "lift",
+   "swap": false,
+   "hop": false,
+   "forced": 0,
+   "pending": 0
+  },
+  "afterPour": {
+   "balance": 300,
+   "total": 300,
+   "tray": 100,
+   "baskets": [
+    0,
+    200
+   ],
+   "owed": 0,
+   "full": 0,
+   "trayBodies": 82,
+   "dq": 0,
+   "cq": 18,
+   "pourFlights": 0,
+   "chuteFlights": 0,
+   "inserting": 0,
+   "trayMatches": true,
+   "ok": true,
+   "pour": null,
+   "swap": false,
+   "hop": false,
+   "forced": 0,
+   "pending": 0,
+   "violations": null
+  },
+  "insertSamples": [
+   4,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ready": {
+   "phase": "ready",
+   "census": {
+    "balance": 295,
+    "total": 295,
+    "tray": 95,
+    "baskets": [
+     0,
+     200
+    ],
+    "owed": 0,
+    "full": 0,
+    "trayBodies": 95,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 5
+   }
+  },
+  "recycle": {
+   "samples": [
+    0.55,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "phaseAfter": "idle"
+  },
+  "payout400": {
+   "before": {
+    "balance": 295,
+    "total": 295,
+    "tray": 95,
+    "baskets": [
+     0,
+     200
+    ],
+    "owed": 0,
+    "full": 0,
+    "trayBodies": 95,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 0
+   },
+   "after": {
+    "balance": 695,
+    "total": 695,
+    "tray": 110,
+    "baskets": [
+     85,
+     200,
+     300
+    ],
+    "owed": 0,
+    "full": 1,
+    "trayBodies": 110,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 0
+   },
+   "firstSwap": {
+    "at": 14.9,
+    "baskets": [
+     0,
+     200,
+     300
+    ]
+   },
+   "maxInAnyBasket": 300
+  },
+  "manualSwap": {
+   "balance": 695,
+   "total": 695,
+   "tray": 110,
+   "baskets": [
+    0,
+    200,
+    300,
+    85
+   ],
+   "owed": 0,
+   "full": 1,
+   "trayBodies": 110,
+   "dq": 0,
+   "cq": 0,
+   "pourFlights": 0,
+   "chuteFlights": 0,
+   "inserting": 0,
+   "trayMatches": true,
+   "ok": true,
+   "pour": null,
+   "swap": false,
+   "hop": false,
+   "forced": 0,
+   "pending": 0
+  },
+  "insert100": {
+   "trayBefore": 110,
+   "secondsToInsert": 2.2,
+   "after": {
+    "balance": 595,
+    "total": 595,
+    "tray": 10,
+    "baskets": [
+     0,
+     200,
+     300,
+     85
+    ],
+    "owed": 0,
+    "full": 1,
+    "trayBodies": 10,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 100
+   }
+  },
+  "reloadDuringPayout": {
+   "before": {
+    "balance": 845,
+    "total": 845,
+    "tray": 54,
+    "baskets": [
+     0,
+     200,
+     300,
+     62
+    ],
+    "owed": 229,
+    "full": 1,
+    "trayBodies": 31,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 23,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": "pour",
+    "swap": false,
+    "hop": true,
+    "forced": 0,
+    "pending": 100
+   },
+   "after": {
+    "balance": 945,
+    "total": 945,
+    "tray": 110,
+    "baskets": [
+     277,
+     200,
+     300,
+     58
+    ],
+    "owed": 0,
+    "full": 1,
+    "trayBodies": 110,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 0
+   },
+   "note": ""
+  }
+ },
+ "info": {
+  "calls": 458,
+  "tris": 766978,
+  "quality": "high",
+  "pixelRatio": 1,
+  "cube": 128,
+  "shelf": false,
+  "marbles": 286,
+  "baskets": 2,
+  "topSlots": 172
+ },
+ "fps": {
+  "idleHigh": 1.2,
+  "payoutHigh": 1.6
+ },
+ "firstViolation": null,
+ "errors": [
+  "warning: [.WebGL-0x358400396400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x358400396400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x358400396400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x358400396400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "shelfInView_phone-small": false,
+ "shelfInView_desktop": false,
+ "shelfInView_phone": true
+}

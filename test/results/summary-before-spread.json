@@ -1,0 +1,1165 @@
+{
+ "launches": 12000,
+ "generated": "2026-12-12T11:14:06.426Z",
+ "engine": {
+  "stepDt": 0.004166666666666667,
+  "substeps": 6
+ },
+ "geometry": {
+  "ballDiameter": 22,
+  "pins": 128,
+  "colliders": 17,
+  "minPinPinGap": 1.63,
+  "minPinWallGap": 0.49,
+  "gapsNarrowerThanBall": [
+   [
+    "pin",
+    0,
+    "rail",
+    1.5
+   ],
+   [
+    "pin",
+    1,
+    "rail",
+    1.5
+   ],
+   [
+    "pin",
+    2,
+    "rail",
+    1.5
+   ],
+   [
+    "pin",
+    7,
+    "pin",
+    8,
+    2.54
+   ],
+   [
+    "pin",
+    7,
+    "pin",
+    9,
+    13.66
+   ],
+   [
+    "pin",
+    7,
+    "wall",
+    0.49
+   ],
+   [
+    "pin",
+    8,
+    "pin",
+    9,
+    2.18
+   ],
+   [
+    "pin",
+    8,
+    "pin",
+    10,
+    13.47
+   ],
+   [
+    "pin",
+    8,
+    "wall",
+    3.99
+   ],
+   [
+    "pin",
+    9,
+    "pin",
+    10,
+    2.4
+   ],
+   [
+    "pin",
+    9,
+    "pin",
+    11,
+    13.63
+   ],
+   [
+    "pin",
+    9,
+    "wall",
+    8.99
+   ],
+   [
+    "pin",
+    10,
+    "pin",
+    11,
+    2.4
+   ],
+   [
+    "pin",
+    10,
+    "pin",
+    12,
+    13.47
+   ],
+   [
+    "pin",
+    10,
+    "wall",
+    15.99
+   ],
+   [
+    "pin",
+    11,
+    "pin",
+    12,
+    2.18
+   ],
+   [
+    "pin",
+    74,
+    "pin",
+    75,
+    3.08
+   ],
+   [
+    "pin",
+    74,
+    "pin",
+    76,
+    14.32
+   ],
+   [
+    "pin",
+    74,
+    "lane",
+    0.5
+   ],
+   [
+    "pin",
+    75,
+    "pin",
+    76,
+    2.4
+   ],
+   [
+    "pin",
+    75,
+    "pin",
+    77,
+    12.93
+   ],
+   [
+    "pin",
+    75,
+    "lane",
+    5.5
+   ],
+   [
+    "pin",
+    76,
+    "pin",
+    77,
+    1.63
+   ],
+   [
+    "pin",
+    76,
+    "lane",
+    12.5
+   ],
+   [
+    "pin",
+    77,
+    "lane",
+    20.5
+   ],
+   [
+    "pin",
+    78,
+    "pin",
+    79,
+    3.08
+   ],
+   [
+    "pin",
+    78,
+    "pin",
+    80,
+    14.32
+   ],
+   [
+    "pin",
+    78,
+    "lane",
+    0.5
+   ],
+   [
+    "pin",
+    79,
+    "pin",
+    80,
+    2.4
+   ],
+   [
+    "pin",
+    79,
+    "pin",
+    81,
+    12.93
+   ],
+   [
+    "pin",
+    79,
+    "lane",
+    5.5
+   ],
+   [
+    "pin",
+    80,
+    "pin",
+    81,
+    1.63
+   ],
+   [
+    "pin",
+    80,
+    "lane",
+    12.5
+   ],
+   [
+    "pin",
+    81,
+    "pin",
+    125,
+    15.45
+   ],
+   [
+    "pin",
+    81,
+    "lane",
+    20.5
+   ],
+   [
+    "pin",
+    82,
+    "pin",
+    83,
+    3.08
+   ],
+   [
+    "pin",
+    82,
+    "pin",
+    84,
+    14.32
+   ],
+   [
+    "pin",
+    82,
+    "wall",
+    0.49
+   ],
+   [
+    "pin",
+    83,
+    "pin",
+    84,
+    2.4
+   ],
+   [
+    "pin",
+    83,
+    "pin",
+    85,
+    12.93
+   ],
+   [
+    "pin",
+    83,
+    "wall",
+    5.49
+   ],
+   [
+    "pin",
+    84,
+    "pin",
+    85,
+    1.63
+   ],
+   [
+    "pin",
+    84,
+    "wall",
+    12.49
+   ],
+   [
+    "pin",
+    85,
+    "wall",
+    20.49
+   ],
+   [
+    "pin",
+    86,
+    "pin",
+    87,
+    3.08
+   ],
+   [
+    "pin",
+    86,
+    "pin",
+    88,
+    14.32
+   ],
+   [
+    "pin",
+    86,
+    "wall",
+    0.49
+   ],
+   [
+    "pin",
+    87,
+    "pin",
+    88,
+    2.4
+   ],
+   [
+    "pin",
+    87,
+    "pin",
+    89,
+    12.93
+   ],
+   [
+    "pin",
+    87,
+    "wall",
+    5.49
+   ],
+   [
+    "pin",
+    88,
+    "pin",
+    89,
+    1.63
+   ],
+   [
+    "pin",
+    88,
+    "wall",
+    12.49
+   ],
+   [
+    "pin",
+    89,
+    "wall",
+    20.49
+   ],
+   [
+    "pin",
+    90,
+    "pin",
+    91,
+    3.08
+   ],
+   [
+    "pin",
+    90,
+    "pin",
+    92,
+    14.32
+   ],
+   [
+    "pin",
+    90,
+    "wall",
+    0.49
+   ],
+   [
+    "pin",
+    91,
+    "pin",
+    92,
+    2.4
+   ],
+   [
+    "pin",
+    91,
+    "pin",
+    93,
+    12.93
+   ],
+   [
+    "pin",
+    91,
+    "wall",
+    5.49
+   ],
+   [
+    "pin",
+    92,
+    "pin",
+    93,
+    1.63
+   ],
+   [
+    "pin",
+    92,
+    "wall",
+    12.49
+   ],
+   [
+    "pin",
+    93,
+    "wall",
+    20.49
+   ],
+   [
+    "pin",
+    94,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    95,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    96,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    97,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    98,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    99,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    100,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    101,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    102,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    103,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    104,
+    "divider",
+    11.2
+   ],
+   [
+    "pin",
+    126,
+    "wall",
+    0.49
+   ],
+   [
+    "pin",
+    127,
+    "lane",
+    0.5
+   ]
+  ],
+  "narrowGapSummary": {
+   "tooNarrowToEnter_le5mm": 32,
+   "between5mmAndBall": 43,
+   "note": "v3 nail chains and wall bumps are deliberately <=5 mm apart so the ball cannot enter. The 5-22 mm entries are the back nails of a chain and the guard nails straight above the dividers: pockets the ball cannot reach from above. Every one was checked by the stuck-ball counts below."
+  }
+ },
+ "main": {
+  "total": 12000,
+  "landed": 11411,
+  "returnedDownLane": 589,
+  "stuckPermanently": 0,
+  "escapedBoundary": 0,
+  "launchesNeedingShakerNudge": 0,
+  "totalNudges": 0,
+  "speedCapHits": 0,
+  "maxPenetrationMm": 1.94,
+  "meanPenetrationMaxMm": 0.801,
+  "channelCounts": [
+   885,
+   932,
+   676,
+   1027,
+   1476,
+   1540,
+   1394,
+   999,
+   605,
+   482,
+   693,
+   702
+  ],
+  "channelShare": [
+   7.76,
+   8.17,
+   5.92,
+   9,
+   12.93,
+   13.5,
+   12.22,
+   8.75,
+   5.3,
+   4.22,
+   6.07,
+   6.15
+  ],
+  "minChannelShare": 4.22,
+  "maxChannelShare": 13.5,
+  "chiSquareVsUniform": 1446.5,
+  "flightSeconds": {
+   "mean": 3.52,
+   "p50": 3.5,
+   "p95": 4.38,
+   "max": 5.28
+  },
+  "pinHitsPerLaunch": 45.1,
+  "laneCrossingsBelowGuardRows": {
+   "mean": 2.71,
+   "shareWith2Plus": 86.6,
+   "shareWith4Plus": 1.7
+  },
+  "launchSpeed": {
+   "min": 0,
+   "max": 5182
+  },
+  "fieldMaxSpeedMax": 2960,
+  "launchesWhereFieldSpeedExceededLaunchSpeed": 0
+ },
+ "strength": {
+  "bins": [
+   {
+    "pull": "0–5%",
+    "n": 607,
+    "returned": 589,
+    "launchSpeedMmS": 1447,
+    "meanChannel": 9.89,
+    "topChannelShare": 44.4,
+    "entropyBits": 2.02,
+    "channels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     3,
+     0,
+     1,
+     0,
+     8,
+     4
+    ]
+   },
+   {
+    "pull": "5–10%",
+    "n": 609,
+    "returned": 0,
+    "launchSpeedMmS": 2630,
+    "meanChannel": 9.23,
+    "topChannelShare": 21,
+    "entropyBits": 2.99,
+    "channels": [
+     1,
+     4,
+     1,
+     8,
+     30,
+     70,
+     34,
+     64,
+     76,
+     86,
+     107,
+     128
+    ]
+   },
+   {
+    "pull": "10–15%",
+    "n": 594,
+    "returned": 0,
+    "launchSpeedMmS": 2817,
+    "meanChannel": 8.95,
+    "topChannelShare": 18.7,
+    "entropyBits": 3.08,
+    "channels": [
+     7,
+     6,
+     1,
+     8,
+     23,
+     77,
+     54,
+     67,
+     68,
+     62,
+     111,
+     110
+    ]
+   },
+   {
+    "pull": "15–20%",
+    "n": 604,
+    "returned": 0,
+    "launchSpeedMmS": 3003,
+    "meanChannel": 6.71,
+    "topChannelShare": 13.7,
+    "entropyBits": 3.49,
+    "channels": [
+     30,
+     36,
+     26,
+     47,
+     74,
+     81,
+     83,
+     58,
+     42,
+     32,
+     52,
+     43
+    ]
+   },
+   {
+    "pull": "20–25%",
+    "n": 583,
+    "returned": 0,
+    "launchSpeedMmS": 3147,
+    "meanChannel": 5.97,
+    "topChannelShare": 14.8,
+    "entropyBits": 3.47,
+    "channels": [
+     49,
+     51,
+     32,
+     51,
+     86,
+     79,
+     66,
+     52,
+     23,
+     34,
+     22,
+     38
+    ]
+   },
+   {
+    "pull": "25–30%",
+    "n": 628,
+    "returned": 0,
+    "launchSpeedMmS": 3281,
+    "meanChannel": 6.15,
+    "topChannelShare": 15.1,
+    "entropyBits": 3.48,
+    "channels": [
+     37,
+     64,
+     30,
+     53,
+     95,
+     86,
+     70,
+     47,
+     34,
+     36,
+     37,
+     39
+    ]
+   },
+   {
+    "pull": "30–35%",
+    "n": 551,
+    "returned": 0,
+    "launchSpeedMmS": 3482,
+    "meanChannel": 4.77,
+    "topChannelShare": 14.2,
+    "entropyBits": 3.21,
+    "channels": [
+     74,
+     63,
+     42,
+     74,
+     74,
+     78,
+     72,
+     44,
+     10,
+     2,
+     12,
+     6
+    ]
+   },
+   {
+    "pull": "35–40%",
+    "n": 598,
+    "returned": 0,
+    "launchSpeedMmS": 3576,
+    "meanChannel": 4.54,
+    "topChannelShare": 15.6,
+    "entropyBits": 3.22,
+    "channels": [
+     81,
+     79,
+     66,
+     74,
+     93,
+     60,
+     70,
+     41,
+     17,
+     6,
+     5,
+     6
+    ]
+   },
+   {
+    "pull": "40–45%",
+    "n": 604,
+    "returned": 0,
+    "launchSpeedMmS": 3727,
+    "meanChannel": 4.72,
+    "topChannelShare": 15.7,
+    "entropyBits": 3.25,
+    "channels": [
+     75,
+     69,
+     66,
+     77,
+     95,
+     70,
+     65,
+     49,
+     14,
+     8,
+     6,
+     10
+    ]
+   },
+   {
+    "pull": "45–50%",
+    "n": 615,
+    "returned": 0,
+    "launchSpeedMmS": 3850,
+    "meanChannel": 5.38,
+    "topChannelShare": 16.7,
+    "entropyBits": 3.3,
+    "channels": [
+     48,
+     53,
+     53,
+     68,
+     87,
+     103,
+     98,
+     42,
+     23,
+     11,
+     16,
+     13
+    ]
+   },
+   {
+    "pull": "50–55%",
+    "n": 606,
+    "returned": 0,
+    "launchSpeedMmS": 3991,
+    "meanChannel": 6.04,
+    "topChannelShare": 16.5,
+    "entropyBits": 3.41,
+    "channels": [
+     50,
+     43,
+     29,
+     51,
+     74,
+     100,
+     94,
+     56,
+     27,
+     21,
+     28,
+     33
+    ]
+   },
+   {
+    "pull": "55–60%",
+    "n": 581,
+    "returned": 0,
+    "launchSpeedMmS": 4120,
+    "meanChannel": 6.39,
+    "topChannelShare": 15.7,
+    "entropyBits": 3.48,
+    "channels": [
+     37,
+     39,
+     30,
+     42,
+     79,
+     91,
+     70,
+     49,
+     40,
+     24,
+     41,
+     39
+    ]
+   },
+   {
+    "pull": "60–65%",
+    "n": 567,
+    "returned": 0,
+    "launchSpeedMmS": 4257,
+    "meanChannel": 6.71,
+    "topChannelShare": 12.9,
+    "entropyBits": 3.52,
+    "channels": [
+     31,
+     40,
+     29,
+     43,
+     73,
+     64,
+     66,
+     53,
+     39,
+     30,
+     41,
+     58
+    ]
+   },
+   {
+    "pull": "65–70%",
+    "n": 609,
+    "returned": 0,
+    "launchSpeedMmS": 4367,
+    "meanChannel": 5.92,
+    "topChannelShare": 15.9,
+    "entropyBits": 3.47,
+    "channels": [
+     47,
+     65,
+     36,
+     53,
+     97,
+     60,
+     81,
+     41,
+     33,
+     23,
+     35,
+     38
+    ]
+   },
+   {
+    "pull": "70–75%",
+    "n": 649,
+    "returned": 0,
+    "launchSpeedMmS": 4528,
+    "meanChannel": 5.56,
+    "topChannelShare": 12.3,
+    "entropyBits": 3.45,
+    "channels": [
+     72,
+     60,
+     49,
+     70,
+     80,
+     78,
+     80,
+     56,
+     25,
+     13,
+     33,
+     33
+    ]
+   },
+   {
+    "pull": "75–80%",
+    "n": 580,
+    "returned": 0,
+    "launchSpeedMmS": 4587,
+    "meanChannel": 5.68,
+    "topChannelShare": 13.3,
+    "entropyBits": 3.45,
+    "channels": [
+     50,
+     59,
+     35,
+     61,
+     77,
+     77,
+     67,
+     58,
+     28,
+     21,
+     27,
+     20
+    ]
+   },
+   {
+    "pull": "80–85%",
+    "n": 608,
+    "returned": 0,
+    "launchSpeedMmS": 4794,
+    "meanChannel": 5.9,
+    "topChannelShare": 15.5,
+    "entropyBits": 3.42,
+    "channels": [
+     41,
+     50,
+     39,
+     61,
+     78,
+     94,
+     92,
+     49,
+     26,
+     23,
+     29,
+     26
+    ]
+   },
+   {
+    "pull": "85–90%",
+    "n": 575,
+    "returned": 0,
+    "launchSpeedMmS": 4856,
+    "meanChannel": 6,
+    "topChannelShare": 16.5,
+    "entropyBits": 3.39,
+    "channels": [
+     38,
+     41,
+     29,
+     56,
+     79,
+     95,
+     79,
+     61,
+     28,
+     17,
+     34,
+     18
+    ]
+   },
+   {
+    "pull": "90–95%",
+    "n": 631,
+    "returned": 0,
+    "launchSpeedMmS": 4985,
+    "meanChannel": 5.56,
+    "topChannelShare": 15.8,
+    "entropyBits": 3.39,
+    "channels": [
+     60,
+     62,
+     37,
+     60,
+     92,
+     100,
+     76,
+     56,
+     16,
+     21,
+     32,
+     19
+    ]
+   },
+   {
+    "pull": "95–100%",
+    "n": 601,
+    "returned": 0,
+    "launchSpeedMmS": 5129,
+    "meanChannel": 5.51,
+    "topChannelShare": 15,
+    "entropyBits": 3.4,
+    "channels": [
+     57,
+     48,
+     46,
+     70,
+     90,
+     75,
+     74,
+     56,
+     35,
+     12,
+     17,
+     21
+    ]
+   }
+  ],
+  "corrPullLaunchSpeed": 0.9441,
+  "corrPullChannel": -0.18,
+  "minimumPullThatLeavesLane": 0.048
+ },
+ "determinism": {
+  "identicalReplays": "200/200",
+  "samePullRepeated": {
+   "0.35": {
+    "channels": [
+     38,
+     38,
+     41,
+     59,
+     73,
+     59,
+     47,
+     23,
+     10,
+     3,
+     3,
+     6
+    ],
+    "distinctChannels": 12,
+    "topShare": 18.3,
+    "entropyBits": 3.17
+   },
+   "0.55": {
+    "channels": [
+     25,
+     40,
+     16,
+     33,
+     54,
+     55,
+     58,
+     46,
+     20,
+     17,
+     18,
+     18
+    ],
+    "distinctChannels": 12,
+    "topShare": 14.5,
+    "entropyBits": 3.42
+   },
+   "0.8": {
+    "channels": [
+     36,
+     32,
+     30,
+     35,
+     61,
+     57,
+     54,
+     38,
+     16,
+     9,
+     15,
+     17
+    ],
+    "distinctChannels": 12,
+    "topShare": 15.3,
+    "entropyBits": 3.4
+   }
+  }
+ },
+ "rulesRandomAim": {
+  "rounds": 11411,
+  "theoreticalReturn": 0.94,
+  "measuredReturnPerMarbleBet": 0.9361,
+  "hitRate": 27.56,
+  "multiplierShare": {
+   "2x": 46.7,
+   "4x": 8.89,
+   "6x": 4.12,
+   "8x": 7.06,
+   "10x": 33.23
+  },
+  "hitRateByMultiplier": {
+   "2x": 42.75,
+   "4x": 29.39,
+   "6x": 27.23,
+   "8x": 15.14,
+   "10x": 8.41
+  }
+ },
+ "rulesSkilledAim": {
+  "rounds": 3000,
+  "measuredReturnPerMarbleBet": 1.2453,
+  "hitRate": 33.87,
+  "note": "pull chosen from a 40-band landing table learned from 6,000 launches; pull within the band is random"
+ },
+ "sessions": {
+  "bet5": {
+   "sessions": 4000,
+   "meanLaunches": 827,
+   "medianLaunches": 612,
+   "p10": 218,
+   "p90": 2000,
+   "reachedCap2000": 466,
+   "meanPeak": 449,
+   "medianPeak": 395,
+   "p90Peak": 675,
+   "maxPeak": 1510,
+   "shareEverAbove600": 14.9
+  },
+  "bet10": {
+   "sessions": 4000,
+   "meanLaunches": 449,
+   "medianLaunches": 242,
+   "p10": 72,
+   "p90": 1198,
+   "reachedCap2000": 171,
+   "meanPeak": 547,
+   "medianPeak": 440,
+   "p90Peak": 940,
+   "maxPeak": 2790,
+   "shareEverAbove600": 28.8
+  },
+  "bet25": {
+   "sessions": 4000,
+   "meanLaunches": 184,
+   "medianLaunches": 56,
+   "p10": 16,
+   "p90": 464,
+   "reachedCap2000": 60,
+   "meanPeak": 703,
+   "medianPeak": 475,
+   "p90Peak": 1425,
+   "maxPeak": 6300,
+   "shareEverAbove600": 37.6
+  }
+ },
+ "runtimeSeconds": 99
+}

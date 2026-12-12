@@ -4,11 +4,11 @@
 
 ## 怎么玩
 
-下载 `dist/marble-rush-v5.html`（或 Releases 页面里的附件），用任何现代浏览器打开即可。单个文件，不需要网络、服务器或安装。
+下载 `dist/marble-rush-v6.html`（或 Releases 页面里的附件），用任何现代浏览器打开即可。单个文件，不需要网络、服务器或安装。
 
 ## 文件
 
-- `dist/marble-rush-v5.html`：可直接玩的游戏（构建好的单文件）
+- `dist/marble-rush-v6.html`：可直接玩的游戏（构建好的单文件）
 - `src/`：源码；`node build.js` 重新生成单文件 HTML
 - `test/`：物理、平衡和浏览器测试，`test/results/` 是测量结果
 - `docs/`：测试报告、截图等
@@ -25,3 +25,8 @@
 | v3.0 | 手工钉盘：拱形钉、导向钉环、菱形、V 组、扇形钉 |
 | v4.0 | 去掉风车，换成三组梅花钉 |
 | v5.0 | 37.5° 斜面滚动物理、透视立体画面、托盘投珠出珠 |
+| v6.0 | 写实街机版：Three.js 3D 机台、玻璃弹珠、珠篮、更多选项 |
+
+v6 的已知问题见 `docs/KNOWN-ISSUES.md`，例如真机帧率尚未测量。
+
+v6 内含 Three.js r187（MIT 许可，见 `vendor/THREE-LICENSE.txt`）。

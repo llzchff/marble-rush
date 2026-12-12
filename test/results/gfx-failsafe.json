@@ -1,0 +1,35 @@
+{
+ "start": {
+  "quality": "medium",
+  "plain": 0,
+  "note": "",
+  "frames": 3
+ },
+ "afterDrawErrors": {
+  "quality": "low",
+  "plain": 2,
+  "note": "画面出错，已改用最简材质：forced draw error 3",
+  "frames": 15
+ },
+ "afterShaderError": {
+  "quality": "low",
+  "plain": 2,
+  "note": "画面出错（已是最简画质）：着色器编译失败 forced shader error",
+  "frames": 23
+ },
+ "whileLost": {
+  "hasExt": true,
+  "quality": "low",
+  "plain": 2,
+  "note": "图形处理器暂时重置中…",
+  "frames": 86
+ },
+ "afterRestoreReloaded": {
+  "quality": "low",
+  "plain": 0,
+  "note": "",
+  "frames": 3
+ },
+ "stillRunning": true,
+ "errors": []
+}

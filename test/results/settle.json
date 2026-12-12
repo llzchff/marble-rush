@@ -1,0 +1,173 @@
+{
+ "before": 300,
+ "win": 450,
+ "after": 750,
+ "exact": true,
+ "baskets": [
+  140,
+  200,
+  300
+ ],
+ "overCap": 0,
+ "gameSeconds": 31,
+ "wallMs": 508,
+ "violations": 0,
+ "activeAtEnd": 0,
+ "maxActiveSeen": 12,
+ "stats": {
+  "spawned": 440,
+  "slept": 440,
+  "timeouts": 7,
+  "skipped": 0,
+  "slotPlaced": 200,
+  "quickPlaced": 0,
+  "maxActive": 12,
+  "maxPenAtRest": 0.2611312924224798,
+  "maxHeight": 47.59769381780578,
+  "sumT": 167.58833333333294,
+  "avgSettleSec": 0.381
+ },
+ "piles": [
+  {
+   "bad": [],
+   "n": 300,
+   "recorded": 300,
+   "free": 300,
+   "worstOverlapMm": 0.26,
+   "topMm": 52.2
+  },
+  {
+   "bad": [],
+   "n": 200,
+   "recorded": 200,
+   "free": 0,
+   "worstOverlapMm": 0.19,
+   "topMm": 37.2
+  },
+  {
+   "bad": [],
+   "n": 140,
+   "recorded": 140,
+   "free": 140,
+   "worstOverlapMm": 0.26,
+   "topMm": 35.6
+  }
+ ],
+ "samples": [
+  [
+   1.25,
+   1
+  ],
+  [
+   1.5,
+   5
+  ],
+  [
+   1.75,
+   9
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   2.25,
+   8
+  ],
+  [
+   2.5,
+   9
+  ],
+  [
+   2.75,
+   12
+  ],
+  [
+   3,
+   7
+  ],
+  [
+   3.25,
+   7
+  ],
+  [
+   3.5,
+   7
+  ],
+  [
+   3.75,
+   4
+  ],
+  [
+   4,
+   7
+  ]
+ ],
+ "skipAfterFree": {
+  "before": 750,
+  "after": 1750,
+  "exact": true,
+  "baskets": [
+   240,
+   200,
+   300,
+   300,
+   300,
+   300
+  ],
+  "firstFrameAfterSkipMs": 16.5,
+  "quickPlaced": 138,
+  "slotPlaced": 855,
+  "piles": [
+   {
+    "bad": [],
+    "n": 300,
+    "recorded": 300,
+    "free": 300,
+    "worstOverlapMm": 0.26,
+    "topMm": 52.2
+   },
+   {
+    "bad": [],
+    "n": 200,
+    "recorded": 200,
+    "free": 0,
+    "worstOverlapMm": 0.19,
+    "topMm": 37.2
+   },
+   {
+    "bad": [],
+    "n": 300,
+    "recorded": 300,
+    "free": 286,
+    "worstOverlapMm": 0.5,
+    "topMm": 56.1
+   },
+   {
+    "bad": [],
+    "n": 240,
+    "recorded": 240,
+    "free": 0,
+    "worstOverlapMm": 0.19,
+    "topMm": 39
+   },
+   {
+    "bad": [],
+    "n": 300,
+    "recorded": 300,
+    "free": 0,
+    "worstOverlapMm": 0.19,
+    "topMm": 47
+   },
+   {
+    "bad": [],
+    "n": 300,
+    "recorded": 300,
+    "free": 0,
+    "worstOverlapMm": 0.19,
+    "topMm": 47
+   }
+  ]
+ },
+ "errors": []
+}
