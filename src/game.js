@@ -992,7 +992,6 @@
           Audio.metal(f, v, 0.4 + v * 0.6, pan);
           if (v > 0.55) vibe(6);
         } else if (e.kind === 'divider') { Audio.metal(820 + e.idx * 20, v * 0.8, 0.5, pan); }
-        else if (e.kind === 'spinner') { Audio.metal(980, v * 0.8, 0.7, pan); }
         else if (e.kind === 'rail') { if (v > 0.15) Audio.metal(700, v * 0.5, 0.3, pan); }
         else if (e.kind === 'plunger') { /* release sound covers it */ }
         else Audio.thud(v, pan);
@@ -1096,28 +1095,17 @@
     c.restore();
   }
 
-  function drawSpinners(c) {
+  // v4: a faint inlaid ring around each nail rosette (the windmills are gone)
+  function drawRosetteRings(c) {
     const s = L.s;
-    CFG.spinners.forEach((sp, i) => {
-      const a0 = machine.spinnerAngle(i);
-      const x = wx(sp.x), y = wy(sp.y);
-      c.save(); c.translate(x, y);
-      c.beginPath(); c.arc(2 * s, 3 * s, (sp.len + 3) * s, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill();
-      // glowing ring
-      c.beginPath(); c.arc(0, 0, (sp.len + 6) * s, 0, Math.PI * 2); c.strokeStyle = 'rgba(62,242,255,.25)'; c.lineWidth = 1.5; c.stroke();
-      c.rotate(a0);
-      for (let k = 0; k < sp.arms; k++) {
-        c.save(); c.rotate(k * Math.PI * 2 / sp.arms);
-        const gw = 4 * s;
-        const g = c.createLinearGradient(0, -gw, 0, gw); g.addColorStop(0, '#f5f7fb'); g.addColorStop(0.5, '#8f99a8'); g.addColorStop(1, '#3a414d');
-        c.fillStyle = g; roundRect(c, 0, -gw / 2, sp.len * s, gw, gw / 2); c.fill();
-        c.fillStyle = k % 2 ? '#ff3d7f' : '#ffd36a'; c.beginPath(); c.arc(sp.len * s - 2 * s, 0, 1.6 * s, 0, Math.PI * 2); c.fill();
-        c.restore();
-      }
-      const hg = c.createRadialGradient(-2 * s, -2 * s, 0, 0, 0, 6 * s); hg.addColorStop(0, '#fff'); hg.addColorStop(1, '#5d6676');
-      c.beginPath(); c.arc(0, 0, 5.5 * s, 0, Math.PI * 2); c.fillStyle = hg; c.fill();
-      c.restore();
-    });
+    c.save();
+    for (const ro of CFG.rosettes) {
+      c.beginPath(); c.arc(wx(ro.x), wy(ro.y), 44 * s, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(62,242,255,.22)'; c.lineWidth = 1.5; c.stroke();
+      c.beginPath(); c.arc(wx(ro.x), wy(ro.y), 41 * s, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(255,211,106,.12)'; c.lineWidth = 1; c.stroke();
+    }
+    c.restore();
   }
 
   function drawMultiplierDisplay(c) {
@@ -1474,7 +1462,7 @@
     drawMultiplierDisplay(c);
     drawChannels(c);
     drawPinFlashes(c);
-    drawSpinners(c);
+    drawRosetteRings(c);
     drawGate(c);
     drawTray(c);
     drawPlunger(c);

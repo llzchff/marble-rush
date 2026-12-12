@@ -12,7 +12,7 @@
  *   - gravity, rolling/air drag, restitution, Coulomb friction with spin
  *     coupling (the ball picks up and sheds spin at every contact)
  *   - static colliders: pins (circles), walls/dividers (capsules), the
- *     curved top guide rail (inner arc), rotating windmills (kinematic)
+ *     curved top guide rail (inner arc)
  *   - a spring plunger (mass + spring + damper + end stop) that pushes the
  *     ball; launch speed comes out of the spring physics, never set directly
  *
@@ -65,7 +65,7 @@
     innerArch: [54, 66, 78, 90, 102, 114, 126],
     rightArcs: [368, 482], leftArcs: [300, 440, 495],
     wallArc: [[0.5, 0], [5.5, 11], [12.5, 20], [20.5, 27]],
-    ePin: 0.56, eWall: 0.42, eDivider: 0.38, eFloor: 0.30, eSpinner: 0.50,
+    ePin: 0.56, eWall: 0.42, eDivider: 0.38, eFloor: 0.30,
     muPin: 0.16, muWall: 0.20,
     restingVn: 45,       // below this normal speed, contacts don't bounce
 
@@ -86,12 +86,13 @@
     STEP_DT: 1 / 240,
     SUBSTEPS: 6,
 
-    // windmills: centre, arm length, angular speed (rad/s)
-    spinners: [
-      { x: 104, y: 455, len: 22, w: -2.4, arms: 4 },
-      { x: 267, y: 455, len: 22, w: 2.4, arms: 4 },
-      { x: 186, y: 352, len: 20, w: 3.0, arms: 4 }   // v2: centre windmill mixes left/right entries
-    ]
+    // v4: nail rosettes where the v3 windmills stood (hub nail + 6 nails on a 32 mm hexagon)
+    rosettes: [
+      { x: 104, y: 455 },
+      { x: 268, y: 455 },
+      { x: 186, y: 352 }
+    ],
+    rosetteR: 32
   };
 
   // ---------- geometry builders ----------
@@ -154,12 +155,17 @@
       nail(186 + 152 * Math.cos(a), 420 - 152 * Math.sin(a), NR, 'silver', 'crown');
     }
 
-    // 3. guide lanes around the three windmills: a horseshoe of nails over each
-    //    with an open mouth at the top that funnels balls onto the arms
-    for (const sp of cfg.spinners) {
-      for (const deg of [30, 64, 116, 150]) {
+    // 3. nail rosettes where the windmills used to be: a hub nail inside a hexagon of
+    //    six, with two guide nails on the shoulders that steer balls onto the rosette
+    for (const ro of cfg.rosettes) {
+      nail(ro.x, ro.y, NR, 'silver', 'rosette');
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3;
+        nail(ro.x + cfg.rosetteR * Math.cos(a), ro.y - cfg.rosetteR * Math.sin(a), NR, 'silver', 'rosette');
+      }
+      for (const deg of [30, 150]) {
         const a = deg * Math.PI / 180;
-        nail(sp.x + 55 * Math.cos(a), sp.y - 55 * Math.sin(a), NR, 'silver', 'ring');
+        nail(ro.x + 55 * Math.cos(a), ro.y - 55 * Math.sin(a), NR, 'brass', 'ring');
       }
     }
 
@@ -167,7 +173,7 @@
     for (const [x, y] of [[186, 430], [168, 459], [204, 459], [186, 488]]) nail(x, y, NR, 'silver', 'diamond');   // centre diamond
     for (const [x, y] of [[61, 330], [41, 362], [81, 362]]) nail(x, y, NR, 'silver', 'v');      // left V (point up)
     for (const [x, y] of [[311, 330], [291, 362], [331, 362]]) nail(x, y, NR, 'silver', 'v');   // right V
-    // fans under the side windmills (concave up)
+    // fans under the side rosettes (concave up)
     for (const cx of [104, 267]) for (const [dx, dy] of [[-31, 0], [0, 10], [31, 0]]) nail(cx + dx, 514 + dy, NR, 'silver', 'fan');
     // brass mini-arcs (3-4 nails) on the side walls instead of slanted sticks
     const wallArc = cfg.wallArc;
@@ -193,8 +199,6 @@
     this.layout = buildLayout(this.cfg);
     this.rng = makeRng(opts.seed == null ? (Date.now() & 0xffffffff) : opts.seed);
     this.time = 0;
-    this.spinPhase = [];
-    for (let i = 0; i < this.cfg.spinners.length; i++) this.spinPhase.push(this.rng() * Math.PI * 2);
     this.ball = { x: this.cfg.laneX, y: this.cfg.plungerRestY - this.cfg.ballR, vx: 0, vy: 0, w: 0, angle: 0 };
     this.plunger = { c: 0, v: 0, held: false, k: this.cfg.springK };
     this.state = 'ready';     // ready | pulling | flight | settled
@@ -249,10 +253,6 @@
     if (this.plunger.c < c.plungerMinPull) { this.plunger.c = 0; this.state = 'ready'; return false; }
     this.state = 'flight';
     return true;
-  };
-
-  Machine.prototype.spinnerAngle = function (i) {
-    return this.spinPhase[i] + this.cfg.spinners[i].w * this.time;
   };
 
   // resolve one contact; n points from obstacle into the ball, pen > 0 is overlap,
@@ -322,37 +322,6 @@
       const lim = a.R - R;
       if (d > lim) {
         this._contact(-dx / d, -dy / d, d - lim, a.e, a.mu, 0, 0, ev, { kind: 'rail', idx: i });
-      }
-    }
-    // windmills (kinematic rotating arms + hub)
-    for (let i = 0; i < c.spinners.length; i++) {
-      const sp = c.spinners[i];
-      const dx0 = b.x - sp.x, dy0 = b.y - sp.y;
-      if (dx0 * dx0 + dy0 * dy0 > (sp.len + R + 4) * (sp.len + R + 4)) continue;
-      const ang = this.spinnerAngle(i);
-      // hub
-      const hubR = 5;
-      const dh = Math.sqrt(dx0 * dx0 + dy0 * dy0);
-      if (dh < hubR + R && dh > 1e-6) {
-        this._contact(dx0 / dh, dy0 / dh, hubR + R - dh, c.eSpinner, c.muWall, 0, 0, ev, { kind: 'spinner', idx: i });
-      }
-      for (let k = 0; k < sp.arms; k++) {
-        const a = ang + k * Math.PI * 2 / sp.arms;
-        const ex = Math.cos(a) * sp.len, ey = Math.sin(a) * sp.len;
-        const len2 = ex * ex + ey * ey;
-        let t = ((b.x - sp.x) * ex + (b.y - sp.y) * ey) / len2;
-        t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const qx = sp.x + ex * t, qy = sp.y + ey * t;
-        const dx = b.x - qx, dy = b.y - qy;
-        const rr = R + 2;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < rr * rr && d2 > 1e-9) {
-          const d = Math.sqrt(d2);
-          // surface velocity of the arm at the contact: ω × r
-          const rx = qx - sp.x, ry = qy - sp.y;
-          const svx = -sp.w * ry, svy = sp.w * rx;
-          this._contact(dx / d, dy / d, rr - d, c.eSpinner, c.muWall, svx, svy, ev, { kind: 'spinner', idx: i });
-        }
       }
     }
   };
@@ -472,13 +441,13 @@
     for (let i = 0; i < 20; i++) m.step();
     m.release();
     const maxSteps = (opts.maxSeconds || 40) / m.cfg.STEP_DT;
-    let steps = 0, pinHits = 0, wallHits = 0, launchSpeed = 0, fieldMax = 0, spinnerHits = 0;
+    let steps = 0, pinHits = 0, wallHits = 0, launchSpeed = 0, fieldMax = 0;
     // v3: how often the ball crosses from one lane column to the next in the last stretch above the channels
     let laneCrossings = 0, prevCol = -1;
     const rattleY = m.cfg.dividerTop - 75, cwid = m.cfg.fieldRight / m.cfg.channels;
     while (steps < maxSteps && m.state !== 'settled' && m.state !== 'ready' && !m.escaped) {
       const ev = m.step();
-      for (const e of ev) if (e.type === 'hit') { if (e.kind === 'pin') pinHits++; else if (e.kind === 'spinner') spinnerHits++; else wallHits++; }
+      for (const e of ev) if (e.type === 'hit') { if (e.kind === 'pin') pinHits++; else wallHits++; }
       if (m.ball.y > rattleY && m.ball.x < m.cfg.fieldRight) { const col = Math.floor(m.ball.x / cwid); if (prevCol >= 0 && col !== prevCol) laneCrossings++; prevCol = col; }
       const sp = Math.hypot(m.ball.vx, m.ball.vy);
       if (m.flightTime < 0.25) { if (sp > launchSpeed) launchSpeed = sp; }
@@ -494,7 +463,7 @@
       seconds: m.flightTime,
       nudges: m.nudges,
       clamped: m.clamped,
-      pinHits: pinHits, wallHits: wallHits, spinnerHits: spinnerHits, fieldMaxSpeed: fieldMax,
+      pinHits: pinHits, wallHits: wallHits, fieldMaxSpeed: fieldMax,
       maxSpeed: m.maxSpeedSeen,
       maxPenetration: m.maxPenetration,
       launchSpeed: launchSpeed, finalX: m.ball.x, laneCrossings: laneCrossings

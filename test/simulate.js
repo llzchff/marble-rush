@@ -45,17 +45,14 @@ const summary = { launches: N, generated: new Date().toISOString(), engine: { st
     // pin vs top rail (inner arc)
     if (a.y < 200) { const g = 200 - Math.hypot(a.x - 200, a.y - 200) - a.r; if (g < D) narrow.push(['pin', i, 'rail', +g.toFixed(2)]); }
   }
-  // spinner clearance: arm tip sweep vs pins
-  let spin = Infinity;
-  for (const sp of P.CFG.spinners) for (const p of L.pins) spin = Math.min(spin, Math.hypot(p.x - sp.x, p.y - sp.y) - sp.len - 2 - p.r);
-  summary.geometry = { ballDiameter: D, pins: L.pins.length, colliders: L.segs.length + L.arcs.length + P.CFG.spinners.length,
-    minPinPinGap: +pinPin.toFixed(2), minPinWallGap: +pinSeg.toFixed(2), minSpinnerClearance: +spin.toFixed(2), gapsNarrowerThanBall: narrow,
+  summary.geometry = { ballDiameter: D, pins: L.pins.length, colliders: L.segs.length + L.arcs.length,
+    minPinPinGap: +pinPin.toFixed(2), minPinWallGap: +pinSeg.toFixed(2), gapsNarrowerThanBall: narrow,
     narrowGapSummary: { tooNarrowToEnter_le5mm: narrow.filter(n => n[n.length - 1] <= 5).length, between5mmAndBall: narrow.filter(n => n[n.length - 1] > 5).length,
       note: 'v3 nail chains and wall bumps are deliberately <=5 mm apart so the ball cannot enter. The 5-22 mm entries are the back nails of a chain and the guard nails straight above the dividers: pockets the ball cannot reach from above. Every one was checked by the stuck-ball counts below.' } };
 })();
 
 // ------------------------------------------------------------------
-// 2. Main run: N launches, pull uniform in [0,1], random seed + windmill phase
+// 2. Main run: N launches, pull uniform in [0,1], random seed
 // ------------------------------------------------------------------
 const rows = [];
 for (let i = 0; i < N; i++) {
@@ -64,9 +61,9 @@ for (let i = 0; i < N; i++) {
   const r = P.simulateLaunch(pull, seed, { time: rng() * 100 });
   r.seed = seed; rows.push(r);
 }
-const csv = ['pull,seed,channel,returned,timed_out,escaped,seconds,nudges,speed_clamps,pin_hits,wall_hits,spinner_hits,launch_speed,field_max_speed,max_penetration,lane_crossings'];
+const csv = ['pull,seed,channel,returned,timed_out,escaped,seconds,nudges,speed_clamps,pin_hits,wall_hits,launch_speed,field_max_speed,max_penetration,lane_crossings'];
 for (const r of rows) csv.push([r.pull.toFixed(5), r.seed, r.channel == null ? '' : r.channel + 1, +r.returned, +r.timedOut, +r.escaped, r.seconds.toFixed(3), r.nudges, r.clamped,
-  r.pinHits, r.wallHits, r.spinnerHits, r.launchSpeed.toFixed(0), r.fieldMaxSpeed.toFixed(0), r.maxPenetration.toFixed(3), r.laneCrossings].join(','));
+  r.pinHits, r.wallHits, r.launchSpeed.toFixed(0), r.fieldMaxSpeed.toFixed(0), r.maxPenetration.toFixed(3), r.laneCrossings].join(','));
 fs.writeFileSync(path.join(OUT, 'launches.csv'), csv.join('\n'));
 
 const landed = rows.filter(r => r.channel != null);
@@ -86,7 +83,6 @@ summary.main = {
   flightSeconds: { mean: +mean(landed.map(r => r.seconds)).toFixed(2), p50: +pct(landed.map(r => r.seconds), 0.5).toFixed(2), p95: +pct(landed.map(r => r.seconds), 0.95).toFixed(2), max: +Math.max.apply(null, landed.map(r => r.seconds)).toFixed(2) },
   pinHitsPerLaunch: +mean(landed.map(r => r.pinHits)).toFixed(1),
   laneCrossingsBelowGuardRows: { mean: +mean(landed.map(r => r.laneCrossings)).toFixed(2), shareWith2Plus: +(landed.filter(r => r.laneCrossings >= 2).length / landed.length * 100).toFixed(1), shareWith4Plus: +(landed.filter(r => r.laneCrossings >= 4).length / landed.length * 100).toFixed(1) },
-  spinnerTouchShare: +(landed.filter(r => r.spinnerHits > 0).length / landed.length * 100).toFixed(1),
   launchSpeed: { min: Math.round(Math.min.apply(null, rows.map(r => r.launchSpeed))), max: Math.round(Math.max.apply(null, rows.map(r => r.launchSpeed))) },
   fieldMaxSpeedMax: Math.round(Math.max.apply(null, landed.map(r => r.fieldMaxSpeed))),
   launchesWhereFieldSpeedExceededLaunchSpeed: landed.filter(r => r.fieldMaxSpeed > r.launchSpeed * 1.001).length
@@ -120,7 +116,7 @@ summary.strength.minimumPullThatLeavesLane = +Math.min.apply(null, landed.map(r 
 (function () {
   let same = 0;
   for (let i = 0; i < 200; i++) { const a = P.simulateLaunch(0.3 + i / 300, 999 + i, { time: i }), b = P.simulateLaunch(0.3 + i / 300, 999 + i, { time: i }); if (a.channel === b.channel && a.seconds === b.seconds && a.finalX === b.finalX) same++; }
-  // the same pull repeated 400 times: only spring tolerance and windmill phase differ
+  // the same pull repeated 400 times: only the ±0.6% spring tolerance differs
   const rep = {};
   for (const pull of [0.35, 0.55, 0.8]) {
     const h = new Array(12).fill(0); let ret = 0;
