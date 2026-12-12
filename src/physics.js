@@ -64,6 +64,9 @@
     plungerRestY: 700,   // y of the plunger face at rest
     plungerMaxPull: 52,  // mm of spring compression
     plungerMinPull: 4,
+    // v2: the first 5% of the player's pull takes up the spring's slack, the rest
+    // maps to 26-100% compression, so almost the whole stroke is usable
+    pullKnee: 0.05, pullFloor: 0.26,
     plungerMass: 0.060,
     springK: 213,        // N/m in mm-kg-s units (kg/s²)
     springDamp: 0.6,
@@ -76,7 +79,8 @@
     // windmills: centre, arm length, angular speed (rad/s)
     spinners: [
       { x: 104, y: 455, len: 22, w: -2.4, arms: 4 },
-      { x: 267, y: 455, len: 22, w: 2.4, arms: 4 }
+      { x: 267, y: 455, len: 22, w: 2.4, arms: 4 },
+      { x: 186, y: 352, len: 20, w: 3.0, arms: 4 }   // v2: centre windmill mixes left/right entries
     ]
   };
 
@@ -181,12 +185,18 @@
     this.hitCount = 0; this.maxSpeedSeen = 0; this.escaped = false;
   };
 
-  // pull: 0..1 fraction of full spring compression (from the player's drag)
+  // player's pull (0..1) -> fraction of full spring compression
+  function effectivePull(p, c) {
+    const k = c.pullKnee || 0, f = c.pullFloor || 0;
+    if (!k && !f) return p;
+    return p < k ? (p / k) * f : f + (1 - f) * (p - k) / (1 - k);
+  }
+  // pull: 0..1 position of the player's drag
   Machine.prototype.setPull = function (pull) {
     const c = this.cfg;
     pull = Math.max(0, Math.min(1, pull));
     this.plunger.held = true;
-    this.plunger.c = pull * c.plungerMaxPull;
+    this.plunger.c = effectivePull(pull, c) * c.plungerMaxPull;
     this.plunger.v = 0;
     if (this.state === 'ready') this.state = 'pulling';
     // the ball rests on the plunger face and is drawn down with it

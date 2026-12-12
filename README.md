@@ -1,36 +1,24 @@
-# 弹珠狂潮 Marble Rush — 300 Marble Challenge
+# 弹珠狂潮 Marble Rush (300 Marble Challenge)
 
-An offline, physics-based marble machine game for phones, tablets and desktop browsers. All in-game text is Simplified Chinese. Marbles are fictional and have no value.
+离线、基于物理的弹珠机网页游戏，手机、平板和电脑浏览器都能玩。游戏内文字为中文。弹珠是虚构的，没有任何价值。
 
-## Play
+## 怎么玩
 
-Open `dist/marble-rush.html` in any modern browser. It's a single self-contained file with no internet, server or install needed. On a phone you can save it to your files and open it from there, or host it anywhere as a static file.
+下载 `dist/marble-rush-v2.html`（或 Releases 页面里的附件），用任何现代浏览器打开即可。单个文件，不需要网络、服务器或安装。
 
-- **－ / ＋** set the bet (minimum 5, steps of 5, maximum 100).
-- **开始 (Start)** spins the multiplier wheel and lights some channels.
-- **Pull** the plunger down (drag down on the lower part of the screen or the knob) and let go. Deeper pull means a faster ball.
-- Land in a lit channel to win bet × multiplier.
-- Desktop keys: Enter = start, hold Space = pull, ←/→ = bet.
+## 文件
 
-## Files
+- `dist/marble-rush-v2.html`：可直接玩的游戏（构建好的单文件）
+- `src/`：源码；`node build.js` 重新生成单文件 HTML
+- `test/`：物理、平衡和浏览器测试，`test/results/` 是测量结果
+- `docs/`：测试报告、截图等
+- `CHANGELOG.md`：这一版的改动和测量数据
 
-- `dist/marble-rush.html` — the playable game (built file)
-- `src/` — editable source: `physics.js` (engine and machine layout), `rules.js` (reward table), `game.js` (graphics, sound, input, stats), `index.html`, `style.css`
-- `build.js` — rebuilds the single HTML: `node build.js`
-- `test/simulate.js` — physics and balance test suite: `node test/simulate.js 12000 test/results`
-- `test/browser-check.js` — headless browser check (needs playwright-core and a Chromium binary)
-- `test/results/` — raw results from the last run
-- `docs/TESTING_REPORT.md` — measured test results
-- `PROJECT_STATUS.md` — progress log
+## 版本历史
 
-## Customise
+每个版本都有对应的 tag 和 Release（附可直接玩的 HTML）。
 
-- **Rewards:** edit `table` in `src/rules.js` (`mult`, `weight` = chance, `lit` = lit channels). The rules screen updates itself. Re-run `test/simulate.js` to measure the new return.
-- **Starting marbles, bet limits:** `startMarbles`, `minBet`, `betStep`, `maxBet` in `src/rules.js`.
-- **Bounciness, friction, gravity, spring:** `CFG` at the top of `src/physics.js` (`ePin`, `muPin`, `g`, `springK`, `springPreload`, `plungerMaxPull`).
-- **Pins, windmills, guides:** `buildLayout()` and `CFG.spinners` in `src/physics.js`. After changes, run the suite to check for stuck balls and narrow gaps.
-- **Colours and text:** `src/style.css`, `src/index.html` and the drawing code in `src/game.js`.
-
-Then run `node build.js` to produce a new `dist/marble-rush.html`.
-
-Saved data (settings, current session, personal best, last 50 sessions) lives in the browser's localStorage under keys starting `marbleRush.v1.`.
+| 版本 | 主要改动 |
+|---|---|
+| v1.0 | 初版：离线单文件弹珠机，300 颗弹珠挑战 |
+| v2.0 | 修掉 v1 的 20 个弱点：拉杆死区、上次力度标记、新点亮规则、节奏加快 |

@@ -14,7 +14,7 @@ require('fs').mkdirSync(out, { recursive: true });
     const errors = [];
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-    await page.goto('file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush.html'));
+    await page.goto('file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v2.html'));
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${out}/${vp.name}-1-idle.png` });
     // measure frame rate over 2 s

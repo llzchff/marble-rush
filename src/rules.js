@@ -13,11 +13,11 @@
     // multiplier, chance weight of the START roulette landing on it, and how many
     // of the 12 channels light up for it (picked uniformly at random each round)
     table: [
-      { mult: 2,  weight: 30, lit: 5 },
-      { mult: 4,  weight: 30, lit: 2 },
-      { mult: 6,  weight: 20, lit: 2 },
-      { mult: 8,  weight: 12, lit: 1 },
-      { mult: 10, weight: 8,  lit: 1 }
+      { mult: 2,  weight: 46, lit: 5 },
+      { mult: 4,  weight: 9,  lit: 4 },
+      { mult: 6,  weight: 4,  lit: 3 },
+      { mult: 8,  weight: 7,  lit: 2 },
+      { mult: 10, weight: 34, lit: 1 }
     ]
   };
 

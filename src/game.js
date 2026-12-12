@@ -185,6 +185,22 @@
       const lfo = this.ctx.createOscillator(), lg = this.ctx.createGain(); lfo.frequency.value = 17; lg.gain.value = 500; lfo.connect(lg); lg.connect(f.frequency);
       s.connect(f); f.connect(g); g.connect(this.master); s.start(t); lfo.start(t); s.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
     },
+    tick(v) { if (this.on()) { const t = this.ctx.currentTime; this.tone('sine', 1800 + v * 700, t, 0.001, 0.035 * (0.5 + v), 0.05); } },
+    nearMiss() { if (this.on()) { const t = this.ctx.currentTime; this.tone('triangle', 660, t, 0.01, 0.05, 0.12); this.tone('triangle', 622, t + 0.12, 0.01, 0.05, 0.3); } },
+    // continuous rolling whirr whose level follows the ball's speed
+    rollLoop(level) {
+      if (!this.ctx) return;
+      if (!this._rl) {
+        const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
+        const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.7;
+        const g = this.ctx.createGain(); g.gain.value = 0;
+        s.connect(f); f.connect(g); g.connect(this.master); s.start();
+        this._rl = { f, g };
+      }
+      const t = this.ctx.currentTime, lv = settings.sound ? level : 0;
+      this._rl.g.gain.setTargetAtTime(0.06 * lv, t, 0.05);
+      this._rl.f.frequency.setTargetAtTime(500 + 1300 * lv, t, 0.05);
+    },
     nudge() { if (this.on()) { const t = this.ctx.currentTime; this.tone('sawtooth', 70, t, 0.01, 0.1, 0.3); this.noise(t, 0.3, 0.06, 'lowpass', 300, 1); } },
     click() { if (this.on()) { const t = this.ctx.currentTime; this.tone('square', 1800, t, 0.001, 0.03, 0.03); this.noise(t, 0.02, 0.04, 'highpass', 3000, 1); } }
   };
@@ -216,6 +232,7 @@
     lastResult: null, winAmount: 0, resultChannel: -1,
     pinFlash: null, chanFlash: new Array(12).fill(0), shake: 0, flash: 0,
     particles: [], floaters: [], msg: null, msgT: 0,
+    lastPull: null, trail: [], anticT: 0, banner: null,
     hint: 0, ballFade: 1
   };
   G.pinFlash = new Float32Array(machine.layout.pins.length);
@@ -225,7 +242,8 @@
   // =====================================================================
   const cv = document.getElementById('game');
   const ctx = cv.getContext('2d');
-  let DPR = 1, VW = 0, VH = 0;
+  let DPR = 1, VW = 0, VH = 0, dprCap = 2.5;
+  const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const L = {};
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;left:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none';
@@ -233,7 +251,7 @@
 
   function layout() {
     VW = window.innerWidth; VH = window.innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    DPR = Math.min(window.devicePixelRatio || 1, dprCap);
     cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
     const cs = getComputedStyle(probe);
     const st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
@@ -592,13 +610,17 @@
     G.mult = round.mult; G.lit = round.lit; G.litSet = new Set();
     // roulette: decelerating steps that end on the drawn multiplier
     const mi = RULES.table.findIndex(t => t.mult === G.mult);
-    const steps = 14 + mi + 5 * (1 + Math.floor(rnd() * 2));
+    const steps = 10 + mi + 5;
     const seq = []; let tt = 0;
-    for (let i = 0; i <= steps; i++) { const p = i / steps; tt += 0.035 + 0.22 * p * p * p; seq.push({ t: tt, idx: (mi - steps + i + 500) % 5 }); }
+    for (let i = 0; i <= steps; i++) { const p = i / steps; tt += 0.03 + 0.15 * p * p * p; seq.push({ t: tt, idx: (mi - steps + i + 500) % 5 }); }
     G.rouletteSeq = seq; G.rouletteIdx = -1; G.rouletteStep = 0;
     setPhase('select');
   }
 
+  function skipRoulette() {
+    if (G.phase === 'select') { const seq = G.rouletteSeq; G.rouletteIdx = seq[seq.length - 1].idx; G.rouletteStep = seq.length; Audio.blip(G.rouletteIdx, true); }
+    beginReady();
+  }
   function beginLight() {
     setPhase('light'); G.chaseStep = 0;
   }
@@ -610,6 +632,7 @@
   function onSettled(ch) {
     const hit = G.litSet.has(ch);
     S.launches++;
+    S.mstats = S.mstats || {}; const ms = S.mstats[G.mult] = S.mstats[G.mult] || [0, 0]; ms[0]++; if (hit) ms[1]++;
     delete S.pending;
     G.resultChannel = ch; G.lastResult = hit;
     if (hit) {
@@ -622,13 +645,17 @@
       vibe(G.mult >= 8 ? [40, 40, 40, 40, 120] : [30, 40, 60]);
       burst(ch, G.mult);
       G.floaters.push({ x: (ch + 0.5) * machine.layout.channelWidth, y: CFG.dividerTop - 10, text: '+' + win, t: 0, big: G.mult >= 8 });
+      if (G.mult >= 8) { G.banner = { text: G.mult >= 10 ? '超级大奖！' : '大奖！', sub: '+' + win + ' 颗', t: 0 }; if (!RM) G.shake = 0.7; }
       setTimeout(() => {
         syncTray(true);
         Audio.roll(Math.min(3.2, 0.6 + Math.log2(1 + win) * 0.3), Math.min(1, win / 200));
       }, 450);
     } else {
       G.winAmount = 0;
-      Audio.lose(); vibe(25);
+      if (G.litSet.has(ch - 1) || G.litSet.has(ch + 1)) {
+        Audio.nearMiss(); vibe([15, 40, 15]);
+        G.floaters.push({ x: (ch + 0.5) * machine.layout.channelWidth, y: CFG.dividerTop - 10, text: '差一点！', t: 0, miss: true });
+      } else { Audio.lose(); vibe(25); }
     }
     if (S.balance > S.peak) S.peak = S.balance;
     S.history.push(S.balance);
@@ -662,7 +689,7 @@
     const res = {
       date: Date.now(), start: S.start, final: S.balance, peak: S.peak, launches: S.launches, hits: S.hits,
       acc: S.launches ? S.hits / S.launches : 0, largest: S.largest, change: S.balance - S.start,
-      history: S.history.slice(-400)
+      history: S.history.slice(-400), mstats: S.mstats || null
     };
     const hadBest = best.peak > 0 || best.final > 0;
     const newPB = hadBest ? (res.peak > best.peak || res.final > best.final) : res.final > res.start;
@@ -690,6 +717,7 @@
       ['命中次数', r.hits], ['命中率', (r.acc * 100).toFixed(1) + '%'], ['单局最大奖励', '+' + r.largest], ['总变化', fmtSigned(r.change)],
       ['个人最佳（最高）', best.peak], ['个人最佳（结算）', best.final]
     ];
+    if (r.mstats) RULES.table.forEach(t => { const m = r.mstats[t.mult]; if (m) items.push([t.mult + '× 命中', m[1] + ' / ' + m[0]]); });
     document.getElementById('resGrid').innerHTML = items.map(([k, v]) => `<div><span>${k}</span><b class="${k === '总变化' ? (r.change >= 0 ? 'up' : 'down') : ''}">${v}</b></div>`).join('');
     document.getElementById('results').classList.remove('hidden');
     requestAnimationFrame(() => drawChart(document.getElementById('resChart'), r.history, false));
@@ -787,7 +815,13 @@
     const c = makeShareImage(G.lastSession, G.lastBest, G.lastPB);
     const url = c.toDataURL('image/png');
     document.getElementById('shareImg').src = url;
-    document.getElementById('shareDl').href = url;
+    const dl = document.getElementById('shareDl');
+    dl.href = url; dl.onclick = null;
+    // inside the Claude artifact viewer, plain download links are blocked: use its downloads capability
+    if (G.dlApi) dl.onclick = ev => {
+      ev.preventDefault();
+      c.toBlob(b => { if (b) G.dlApi.save({ filename: 'marble-rush-result.png', data: b }).catch(() => toast('未能保存，可长按图片保存', 1600)); }, 'image/png');
+    };
     const nat = document.getElementById('shareNative');
     nat.classList.add('hidden');
     if (navigator.canShare && c.toBlob) {
@@ -868,6 +902,8 @@
       if (inBox(L.betBox, x, y, 2)) { if (S.bet === maxBet()) S.bet = RULES.minBet; else S.bet = maxBet(); Audio.click(); return; }
       if (inBox(L.btnStart, x, y, 6)) { pressed.start = 1; pressStart(); return; }
     }
+    if ((G.phase === 'select' || G.phase === 'light') && y > L.fy && y < L.fy + L.fh) { skipRoulette(); return; }
+    if (G.phase === 'result' && G.phaseT > 0.35) { endRound(); return; }
     if (G.phase === 'ready') {
       const onKnob = inBox(L.knob, x, y, 10);
       const inPullZone = y > L.fy + L.fh * 0.35 || onKnob;
@@ -906,6 +942,7 @@
     const ok = machine.release();
     if (!ok) { setPhase('ready'); toast('拉得太浅了，再往下拉一些', 1200); return; }
     Audio.release(G.pull); vibe(Math.round(20 + G.pull * 40));
+    G.lastPull = G.pull; store.set('lastPull', G.pull); G.trail.length = 0;
     setPhase('flight');
   }
 
@@ -973,17 +1010,28 @@
         const final = G.rouletteStep === seq.length;
         Audio.blip(G.rouletteIdx, final); if (final) vibe(25); else vibe(3);
       }
-      if (G.rouletteStep >= seq.length && G.phaseT > seq[seq.length - 1].t + 0.45) beginLight();
+      if (G.rouletteStep >= seq.length && G.phaseT > seq[seq.length - 1].t + 0.35) beginLight();
     } else if (G.phase === 'light') {
       const step = Math.floor(G.phaseT / 0.045);
       if (step !== G.chaseStep) { G.chaseStep = step; Audio.chase(); }
-      if (G.phaseT > 0.75) beginReady();
+      if (G.phaseT > 0.6) beginReady();
+    } else if (G.phase === 'flight') {
+      const b = machine.ball, sp = Math.hypot(b.vx, b.vy);
+      G.trail.push({ x: b.x, y: b.y, s: sp }); if (G.trail.length > 10) G.trail.shift();
+      Audio.rollLoop(b.x < CFG.fieldRight ? clamp(sp / 2600, 0, 1) : 0);
+      // anticipation: the ball is low and over a lit channel
+      const ch = Math.floor(b.x / machine.layout.channelWidth);
+      G.antic = b.y > CFG.dividerTop - 70 && b.x < CFG.fieldRight && G.litSet.has(ch) ? ch : -1;
+      G.anticT += dt;
+      if (G.antic >= 0 && G.anticT > 0.16) { G.anticT = 0; Audio.tick(clamp((b.y - CFG.dividerTop + 70) / 150, 0, 1)); }
     } else if (G.phase === 'ready') {
       G.hint += dt;
     } else if (G.phase === 'result') {
       if (G.phaseT > 0.9) G.ballFade = Math.max(0, 1 - (G.phaseT - 0.9) * 2.5);
       if (G.phaseT > 1.7) endRound();
     }
+    if (G.phase !== 'flight') { G.antic = -1; if (Audio._rl) Audio.rollLoop(0); }
+    if (G.banner) { G.banner.t += dt; if (G.banner.t > 1.9) G.banner = null; }
     // decay effects
     for (let i = 0; i < G.pinFlash.length; i++) if (G.pinFlash[i] > 0) G.pinFlash[i] = Math.max(0, G.pinFlash[i] - dt * 3);
     G.shake = Math.max(0, G.shake - dt * 3); G.flash = Math.max(0, G.flash - dt * 1.6);
@@ -1022,6 +1070,18 @@
     c.beginPath(); c.ellipse(x - R * 0.38, y - R * 0.42, R * 0.28, R * 0.18, -0.6, 0, Math.PI * 2);
     c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
     c.beginPath(); c.arc(x + R * 0.42, y + R * 0.48, R * 0.12, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
+    c.restore();
+  }
+
+  function drawTrail(c) {
+    const s = L.s, n = G.trail.length;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n - 1; i++) {
+      const p = G.trail[i], k = (i + 1) / n, a = clamp((p.s - 900) / 2500, 0, 1) * k * 0.28;
+      if (a <= 0.01) continue;
+      c.fillStyle = `rgba(190,215,255,${a})`;
+      c.beginPath(); c.arc(wx(p.x), wy(p.y), CFG.ballR * s * (0.45 + 0.5 * k), 0, Math.PI * 2); c.fill();
+    }
     c.restore();
   }
 
@@ -1121,7 +1181,8 @@
       if (G.phase === 'light') chase = (G.chaseStep % 12) === i || (G.chaseStep * 7 % 12) === i;
       const winning = G.phase === 'result' && G.lastResult && G.resultChannel === i;
       if (lit || chase || winning) {
-        const pulse = winning ? 0.6 + 0.4 * Math.sin(t * 18) : lit ? 0.7 + 0.3 * Math.sin(t * 5 + i) : 0.8;
+        const near = G.antic === i;
+        const pulse = winning ? 0.6 + 0.4 * Math.sin(t * 18) : near ? 1.15 + 0.35 * Math.sin(t * 30) : lit ? 0.7 + 0.3 * Math.sin(t * 5 + i) : 0.8;
         const col = winning ? '255,211,106' : G.mult >= 8 ? '255,61,127' : G.mult >= 6 ? '255,140,60' : '62,242,255';
         const g = c.createLinearGradient(0, yTop, 0, yTop + h);
         g.addColorStop(0, `rgba(${col},${0.05 * pulse})`); g.addColorStop(1, `rgba(${col},${0.55 * pulse})`);
@@ -1183,10 +1244,15 @@
       const gx = wx(366), gy0 = wy(650), gh = 100 * s;
       c.fillStyle = 'rgba(0,0,0,.55)'; roundRect(c, gx - 4 * s, gy0 - gh, 5 * s, gh, 2 * s); c.fill();
       const p = G.phase === 'pull' ? G.pull : 0;
-      const th = 0.25; // measured: pulls below ~25% fall back down the lane
+      const th = CFG.pullKnee || 0.25; // below this the spring only takes up slack
       c.fillStyle = 'rgba(255,90,90,.35)'; c.fillRect(gx - 4 * s, gy0 - gh * th, 5 * s, gh * th);
       const g = c.createLinearGradient(0, gy0, 0, gy0 - gh); g.addColorStop(0, '#3ef2ff'); g.addColorStop(0.6, '#ffd36a'); g.addColorStop(1, '#ff3d7f');
       c.fillStyle = g; c.fillRect(gx - 4 * s, gy0 - gh * p, 5 * s, gh * p);
+      if (G.lastPull != null) { // last shot's pull, so a good shot can be repeated
+        const ly = gy0 - gh * G.lastPull;
+        c.fillStyle = '#ffffff'; c.fillRect(gx - 7 * s, ly - 1, 11 * s, 2);
+        if (G.phase === 'ready') { c.font = `700 ${Math.round(9 * s)}px ${FONT}`; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText('上次 ' + Math.round(G.lastPull * 100) + '%', gx - 9 * s, ly + 3 * s); }
+      }
       if (G.phase === 'pull') {
         c.font = `800 ${Math.round(11 * s)}px ${FONT}`; c.textAlign = 'right'; c.fillStyle = p < th ? '#ff8a8a' : '#ffd36a';
         c.fillText(Math.round(p * 100) + '%', gx - 7 * s, gy0 - gh * p + 4 * s);
@@ -1346,11 +1412,27 @@
     for (const f of G.floaters) {
       const a = f.t < 1.2 ? 1 : 1 - (f.t - 1.2) / 0.6;
       const yy = wy(f.y) - easeOut(Math.min(1, f.t / 0.8)) * 60 * s;
-      const sz = (f.big ? 34 : 26) * s * (1 + 0.25 * Math.max(0, 1 - f.t * 4));
+      const sz = (f.big ? 34 : f.miss ? 20 : 26) * s * (1 + 0.25 * Math.max(0, 1 - f.t * 4));
       c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.font = `900 ${Math.round(sz)}px ${FONT}`;
       c.lineWidth = 4; c.strokeStyle = 'rgba(60,0,30,.8)'; c.strokeText(f.text, wx(clamp(f.x, 40, 330)), yy);
-      const g = c.createLinearGradient(0, yy - sz, 0, yy); g.addColorStop(0, '#fffbe8'); g.addColorStop(1, '#ffb02e');
+      const g = c.createLinearGradient(0, yy - sz, 0, yy); if (f.miss) { g.addColorStop(0, '#e8fbff'); g.addColorStop(1, '#3ef2ff'); } else { g.addColorStop(0, '#fffbe8'); g.addColorStop(1, '#ffb02e'); }
       c.fillStyle = g; c.fillText(f.text, wx(clamp(f.x, 40, 330)), yy); c.restore();
+    }
+    // big win banner
+    if (G.banner) {
+      const b = G.banner, k = easeOut(Math.min(1, b.t / 0.35)), a = b.t > 1.5 ? 1 - (b.t - 1.5) / 0.4 : 1;
+      const tx = wx(186), ty = wy(470);
+      c.save(); c.globalAlpha = clamp(a, 0, 1); c.translate(tx, ty); c.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); c.textAlign = 'center';
+      c.font = `900 ${Math.round(52 * s)}px ${FONT}`;
+      c.lineWidth = 6; c.strokeStyle = 'rgba(80,0,40,.85)'; c.strokeText(b.text, 0, 0);
+      const g = c.createLinearGradient(0, -50 * s, 0, 0); g.addColorStop(0, '#fff6d5'); g.addColorStop(0.6, '#ffd36a'); g.addColorStop(1, '#ff7a2e');
+      c.fillStyle = g; c.fillText(b.text, 0, 0);
+      c.font = `900 ${Math.round(24 * s)}px ${FONT}`; c.fillStyle = '#3ef2ff'; c.strokeText(b.sub, 0, 34 * s); c.fillText(b.sub, 0, 34 * s);
+      c.restore();
+    }
+    if ((G.phase === 'select' && G.phaseT > 0.5) || (G.phase === 'result' && G.phaseT > 0.5)) {
+      c.save(); c.globalAlpha = 0.55; c.textAlign = 'center'; c.font = `700 ${Math.round(10 * s + 2)}px ${FONT}`; c.fillStyle = '#c8bfe6';
+      c.fillText(G.phase === 'select' ? '点按棋盘可跳过' : '点按继续', wx(186), wy(612)); c.restore();
     }
     // pull hint
     if (G.phase === 'ready' && G.hint > 0.4) {
@@ -1371,7 +1453,7 @@
     c.drawImage(staticCv, 0, 0);
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
     // screen shake on nudge
-    if (G.shake > 0) c.translate((Math.random() - 0.5) * 4 * G.shake, (Math.random() - 0.5) * 4 * G.shake);
+    if (G.shake > 0 && !RM) c.translate((Math.random() - 0.5) * 4 * G.shake, (Math.random() - 0.5) * 4 * G.shake);
     drawTop(c);
     c.save(); boardPath(c); c.clip();
     drawMultiplierDisplay(c);
@@ -1381,21 +1463,29 @@
     drawGate(c);
     drawTray(c);
     drawPlunger(c);
+    if (G.phase === 'flight') drawTrail(c);
     if (G.phase !== 'over') drawBall(c, machine.ball, G.ballFade);
     drawRailLights(c);
     c.restore();
     // glass on top of everything inside the board
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(glassCv, 0, 0); c.restore();
     drawOverlays(c);
-    if (G.flash > 0) { c.fillStyle = `rgba(255,220,150,${G.flash * 0.18})`; c.fillRect(0, 0, VW, VH); }
+    if (G.flash > 0) { c.fillStyle = `rgba(255,220,150,${G.flash * (RM ? 0.08 : 0.18)})`; c.fillRect(0, 0, VW, VH); }
     drawDeck(c);
   }
 
   // =====================================================================
   //  LOOP
   // =====================================================================
+  let slowFrames = 0, fastFrames = 0;
   function frame(now) {
     let dt = (now - last) / 1000; last = now;
+    // adaptive resolution: drop the canvas density if the device can't keep up
+    if (dt > 0.026 && dt < 0.25) slowFrames++; else fastFrames++;
+    if (fastFrames + slowFrames >= 120) {
+      if (slowFrames > 40 && dprCap > 1.25) { dprCap = Math.max(1.25, Math.min(dprCap, DPR) - 0.5); layout(); }
+      slowFrames = fastFrames = 0;
+    }
     if (dt > 0.25) dt = 0.25;
     update(dt);
     render();
@@ -1406,6 +1496,8 @@
   window.addEventListener('orientationchange', () => setTimeout(layout, 200));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { saveSession(); Audio.tensionStop(); if (G.phase === 'pull') { G.pullPointer = null; setPhase('ready'); } } last = performance.now(); });
 
+  G.lastPull = store.get('lastPull', null);
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { G.dlApi = d || null; }).catch(() => { }); } catch (e) { }
   layout();
   initTray();
   if (S.launches > 0) setTimeout(() => toast(`继续上次对局：${S.balance} 颗弹珠`, 1800), 300);
