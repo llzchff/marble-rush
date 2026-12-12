@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07060f">
+<title>弹珠狂潮 · 300 弹珠挑战</title>
+<meta name="claude:search" content="A physics-based marble machine arcade game in Simplified Chinese. Pull a spring plunger to launch a steel ball through a field of metal pins and spinning windmills into one of twelve channels; lit channels pay your bet times a randomly picked multiplier. Dark purple and gold cabinet with LED number displays, lit channels and a tray of marbles. Similar to a pachinko or Chinese mall marble machine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d2dc'/%3E%3Cstop offset='1' stop-color='%23323a46'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2312081f'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3C/svg%3E">
+<!--STYLE-->
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="弹珠机"></canvas>
+
+  <!-- menu -->
+  <div class="sheet hidden" id="menu" role="dialog" aria-modal="true">
+    <div class="panel menu-panel">
+      <div class="panel-title">菜单</div>
+      <button class="mbtn" data-act="rules">玩法说明</button>
+      <button class="mbtn" data-act="history">历史记录</button>
+      <button class="mbtn" data-act="finish">结束本局并结算</button>
+      <button class="mbtn" data-act="newgame">重新开始（300 弹珠）</button>
+      <div class="toggles">
+        <label class="tg"><input type="checkbox" id="optSound" checked><span>音效</span></label>
+        <label class="tg"><input type="checkbox" id="optVibe" checked><span>震动</span></label>
+      </div>
+      <button class="mbtn ghost" data-act="close">返回游戏</button>
+    </div>
+  </div>
+
+  <!-- rules -->
+  <div class="sheet hidden" id="rules" role="dialog" aria-modal="true">
+    <div class="panel scroll">
+      <div class="panel-title">玩法说明</div>
+      <div class="rules-body">
+        <p>每局开始时你有 <b>300</b> 颗弹珠。目标：看看你能把它们滚到多少。</p>
+        <ol>
+          <li>用 <b>－ / ＋</b> 调整本局投入（最少 5 颗）。</li>
+          <li>按 <b>开始</b>，倍率转盘停在 2× / 4× / 6× / 8× / 10× 之一，随后部分落珠槽亮灯。倍率越高，亮灯的槽越少。</li>
+          <li>按住右下方的<b>发射杆</b>（或屏幕下半部）向下拉，松手发射钢珠。拉得越深，弹簧压缩越多，钢珠越快。</li>
+          <li>钢珠穿过钉阵和风车，最终落入 12 个槽之一。落入<b>亮灯槽</b>即可获得 <b>投入 × 倍率</b> 颗弹珠。</li>
+          <li>力度不足（约 25% 以下）时钢珠会滑回发射道，可免费重新发射。</li>
+          <li>技巧提示：中等力度（约 35%–55%）多落在左侧，强力（65% 以上）多落在右侧，但钉阵和风车会让每一次都不同。看准亮灯的位置再发力！</li>
+          <li>弹珠少于 5 颗或你选择结束时，本局结算。</li>
+        </ol>
+        <table class="rt">
+          <tr><th>倍率</th><th>出现概率</th><th>亮灯槽</th><th>随机发射的理论返还</th></tr>
+          <!--RULES_TABLE-->
+        </table>
+        <p class="small">公平说明：落点完全由物理模拟产生（重力、摩擦、弹性碰撞、旋转、弹簧压缩），从不预先决定结果，也不会根据你的弹珠数量或历史结果调整。倍率和亮灯槽在发射前随机抽取，与落点无关。弹簧带有 ±0.6% 的机械公差，模拟真实弹簧的细微差异。</p>
+        <p class="small">本游戏纯属娱乐，弹珠为虚拟收藏品，没有任何价值，不能购买、交易或兑换。</p>
+        <p class="small">电脑操作：按住空格拉杆、松开发射；回车 = 开始；方向键 ↑↓ 调整投入。</p>
+      </div>
+      <button class="mbtn ghost" data-act="close">知道了</button>
+    </div>
+  </div>
+
+  <!-- history -->
+  <div class="sheet hidden" id="history" role="dialog" aria-modal="true">
+    <div class="panel scroll">
+      <div class="panel-title">历史记录</div>
+      <div id="bestBox" class="best-box"></div>
+      <div id="histList"></div>
+      <button class="mbtn ghost" data-act="close">返回</button>
+    </div>
+  </div>
+
+  <!-- results -->
+  <div class="sheet hidden" id="results" role="dialog" aria-modal="true">
+    <div class="panel results-panel scroll">
+      <div class="res-head">
+        <div class="res-kicker">本局结算</div>
+        <div class="res-final" id="resFinal">0</div>
+        <div class="res-sub" id="resSub"></div>
+        <div class="res-pb hidden" id="resPB">新纪录！</div>
+      </div>
+      <canvas id="resChart" class="res-chart"></canvas>
+      <div class="res-grid" id="resGrid"></div>
+      <div class="res-actions">
+        <button class="mbtn gold" data-act="share">生成分享图</button>
+        <button class="mbtn" data-act="newgame">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- share image -->
+  <div class="sheet hidden" id="share" role="dialog" aria-modal="true">
+    <div class="panel scroll">
+      <div class="panel-title">分享图</div>
+      <img id="shareImg" class="share-img" alt="成绩分享图">
+      <div class="small center">手机上可长按图片保存</div>
+      <div class="res-actions">
+        <a class="mbtn gold" id="shareDl" download="弹珠狂潮成绩.png">保存图片</a>
+        <button class="mbtn" id="shareNative">系统分享</button>
+      </div>
+      <button class="mbtn ghost" data-act="close">返回</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="rotate" class="rotate">请竖屏游玩以获得最佳体验</div>
+</div>
+<!--SCRIPTS-->
+</body>
+</html>

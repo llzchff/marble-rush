@@ -1,0 +1,671 @@
+{
+ "launches": 12000,
+ "generated": "2026-12-12T07:52:18.955Z",
+ "engine": {
+  "stepDt": 0.004166666666666667,
+  "substeps": 6
+ },
+ "geometry": {
+  "ballDiameter": 22,
+  "pins": 95,
+  "colliders": 25,
+  "minPinPinGap": 22,
+  "minPinWallGap": 23.41,
+  "minSpinnerClearance": 25.56,
+  "gapsNarrowerThanBall": []
+ },
+ "main": {
+  "total": 12000,
+  "landed": 9019,
+  "returnedDownLane": 2981,
+  "stuckPermanently": 0,
+  "escapedBoundary": 0,
+  "launchesNeedingShakerNudge": 0,
+  "totalNudges": 0,
+  "speedCapHits": 0,
+  "maxPenetrationMm": 1.79,
+  "meanPenetrationMaxMm": 0.629,
+  "channelCounts": [
+   634,
+   722,
+   693,
+   629,
+   495,
+   633,
+   736,
+   779,
+   915,
+   1146,
+   1066,
+   571
+  ],
+  "channelShare": [
+   7.03,
+   8.01,
+   7.68,
+   6.97,
+   5.49,
+   7.02,
+   8.16,
+   8.64,
+   10.15,
+   12.71,
+   11.82,
+   6.33
+  ],
+  "minChannelShare": 5.49,
+  "maxChannelShare": 12.71,
+  "chiSquareVsUniform": 569.2,
+  "flightSeconds": {
+   "mean": 3.5,
+   "p50": 3.53,
+   "p95": 4.27,
+   "max": 5.26
+  },
+  "pinHitsPerLaunch": 29.2,
+  "spinnerTouchShare": 68.7,
+  "launchSpeed": {
+   "min": 0,
+   "max": 5191
+  },
+  "fieldMaxSpeedMax": 3269,
+  "launchesWhereFieldSpeedExceededLaunchSpeed": 0
+ },
+ "strength": {
+  "bins": [
+   {
+    "pull": "0–5%",
+    "n": 607,
+    "returned": 607,
+    "launchSpeedMmS": 0,
+    "meanChannel": null,
+    "topChannelShare": null,
+    "entropyBits": 0,
+    "channels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "pull": "5–10%",
+    "n": 609,
+    "returned": 609,
+    "launchSpeedMmS": 560,
+    "meanChannel": null,
+    "topChannelShare": null,
+    "entropyBits": 0,
+    "channels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "pull": "10–15%",
+    "n": 594,
+    "returned": 594,
+    "launchSpeedMmS": 1527,
+    "meanChannel": null,
+    "topChannelShare": null,
+    "entropyBits": 0,
+    "channels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "pull": "15–20%",
+    "n": 604,
+    "returned": 604,
+    "launchSpeedMmS": 1895,
+    "meanChannel": null,
+    "topChannelShare": null,
+    "entropyBits": 0,
+    "channels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "pull": "20–25%",
+    "n": 583,
+    "returned": 567,
+    "launchSpeedMmS": 2170,
+    "meanChannel": 9.81,
+    "topChannelShare": 25,
+    "entropyBits": 2.45,
+    "channels": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     2,
+     1,
+     4,
+     4,
+     3
+    ]
+   },
+   {
+    "pull": "25–30%",
+    "n": 628,
+    "returned": 0,
+    "launchSpeedMmS": 2440,
+    "meanChannel": 9.37,
+    "topChannelShare": 22.8,
+    "entropyBits": 2.84,
+    "channels": [
+     1,
+     2,
+     3,
+     4,
+     10,
+     26,
+     64,
+     71,
+     106,
+     143,
+     126,
+     72
+    ]
+   },
+   {
+    "pull": "30–35%",
+    "n": 551,
+    "returned": 0,
+    "launchSpeedMmS": 2684,
+    "meanChannel": 6.53,
+    "topChannelShare": 11.8,
+    "entropyBits": 3.55,
+    "channels": [
+     46,
+     39,
+     48,
+     40,
+     38,
+     55,
+     53,
+     45,
+     47,
+     65,
+     53,
+     22
+    ]
+   },
+   {
+    "pull": "35–40%",
+    "n": 598,
+    "returned": 0,
+    "launchSpeedMmS": 2914,
+    "meanChannel": 3.43,
+    "topChannelShare": 21.4,
+    "entropyBits": 2.9,
+    "channels": [
+     128,
+     116,
+     104,
+     93,
+     53,
+     55,
+     19,
+     10,
+     9,
+     5,
+     2,
+     4
+    ]
+   },
+   {
+    "pull": "40–45%",
+    "n": 604,
+    "returned": 0,
+    "launchSpeedMmS": 3131,
+    "meanChannel": 3.48,
+    "topChannelShare": 21.4,
+    "entropyBits": 2.85,
+    "channels": [
+     104,
+     129,
+     96,
+     108,
+     69,
+     49,
+     31,
+     6,
+     8,
+     3,
+     1,
+     0
+    ]
+   },
+   {
+    "pull": "45–50%",
+    "n": 615,
+    "returned": 0,
+    "launchSpeedMmS": 3338,
+    "meanChannel": 3.16,
+    "topChannelShare": 24.1,
+    "entropyBits": 2.74,
+    "channels": [
+     127,
+     148,
+     118,
+     90,
+     47,
+     46,
+     23,
+     11,
+     2,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "pull": "50–55%",
+    "n": 606,
+    "returned": 0,
+    "launchSpeedMmS": 3532,
+    "meanChannel": 3.7,
+    "topChannelShare": 19.5,
+    "entropyBits": 3.02,
+    "channels": [
+     108,
+     116,
+     118,
+     83,
+     52,
+     57,
+     22,
+     19,
+     11,
+     11,
+     7,
+     2
+    ]
+   },
+   {
+    "pull": "55–60%",
+    "n": 581,
+    "returned": 0,
+    "launchSpeedMmS": 3733,
+    "meanChannel": 6.74,
+    "topChannelShare": 10.7,
+    "entropyBits": 3.55,
+    "channels": [
+     43,
+     43,
+     49,
+     45,
+     36,
+     40,
+     52,
+     58,
+     61,
+     62,
+     62,
+     30
+    ]
+   },
+   {
+    "pull": "60–65%",
+    "n": 567,
+    "returned": 0,
+    "launchSpeedMmS": 3917,
+    "meanChannel": 8.1,
+    "topChannelShare": 16.8,
+    "entropyBits": 3.38,
+    "channels": [
+     17,
+     20,
+     22,
+     32,
+     29,
+     38,
+     47,
+     52,
+     75,
+     89,
+     95,
+     51
+    ]
+   },
+   {
+    "pull": "65–70%",
+    "n": 609,
+    "returned": 0,
+    "launchSpeedMmS": 4068,
+    "meanChannel": 8.3,
+    "topChannelShare": 17.7,
+    "entropyBits": 3.32,
+    "channels": [
+     10,
+     26,
+     21,
+     27,
+     22,
+     43,
+     57,
+     63,
+     70,
+     108,
+     102,
+     60
+    ]
+   },
+   {
+    "pull": "70–75%",
+    "n": 649,
+    "returned": 0,
+    "launchSpeedMmS": 4268,
+    "meanChannel": 8.41,
+    "topChannelShare": 18.3,
+    "entropyBits": 3.27,
+    "channels": [
+     13,
+     17,
+     18,
+     15,
+     33,
+     46,
+     69,
+     66,
+     93,
+     119,
+     103,
+     57
+    ]
+   },
+   {
+    "pull": "75–80%",
+    "n": 580,
+    "returned": 0,
+    "launchSpeedMmS": 4442,
+    "meanChannel": 8.75,
+    "topChannelShare": 18.6,
+    "entropyBits": 3.16,
+    "channels": [
+     7,
+     11,
+     12,
+     18,
+     16,
+     24,
+     60,
+     75,
+     93,
+     108,
+     94,
+     62
+    ]
+   },
+   {
+    "pull": "80–85%",
+    "n": 608,
+    "returned": 0,
+    "launchSpeedMmS": 4577,
+    "meanChannel": 7.85,
+    "topChannelShare": 14.5,
+    "entropyBits": 3.39,
+    "channels": [
+     14,
+     22,
+     39,
+     23,
+     37,
+     44,
+     56,
+     74,
+     85,
+     88,
+     87,
+     39
+    ]
+   },
+   {
+    "pull": "85–90%",
+    "n": 575,
+    "returned": 0,
+    "launchSpeedMmS": 4800,
+    "meanChannel": 9.09,
+    "topChannelShare": 21.4,
+    "entropyBits": 3.01,
+    "channels": [
+     5,
+     11,
+     6,
+     14,
+     6,
+     29,
+     49,
+     64,
+     85,
+     123,
+     123,
+     60
+    ]
+   },
+   {
+    "pull": "90–95%",
+    "n": 631,
+    "returned": 0,
+    "launchSpeedMmS": 4897,
+    "meanChannel": 8.94,
+    "topChannelShare": 19.2,
+    "entropyBits": 3.09,
+    "channels": [
+     3,
+     8,
+     15,
+     15,
+     15,
+     31,
+     64,
+     77,
+     103,
+     108,
+     121,
+     71
+    ]
+   },
+   {
+    "pull": "95–100%",
+    "n": 601,
+    "returned": 0,
+    "launchSpeedMmS": 5123,
+    "meanChannel": 8.13,
+    "topChannelShare": 17.8,
+    "entropyBits": 3.3,
+    "channels": [
+     8,
+     14,
+     24,
+     22,
+     32,
+     48,
+     70,
+     86,
+     66,
+     107,
+     86,
+     38
+    ]
+   }
+  ],
+  "corrPullLaunchSpeed": 0.9667,
+  "corrPullChannel": 0.348,
+  "minimumPullThatLeavesLane": 0.248
+ },
+ "determinism": {
+  "identicalReplays": "200/200",
+  "samePullRepeated": {
+   "0.35": {
+    "channels": [
+     90,
+     77,
+     65,
+     56,
+     41,
+     36,
+     18,
+     3,
+     5,
+     3,
+     4,
+     2
+    ],
+    "distinctChannels": 12,
+    "topShare": 22.5,
+    "entropyBits": 2.91
+   },
+   "0.55": {
+    "channels": [
+     55,
+     49,
+     55,
+     48,
+     41,
+     29,
+     28,
+     26,
+     18,
+     27,
+     17,
+     7
+    ],
+    "distinctChannels": 12,
+    "topShare": 13.8,
+    "entropyBits": 3.42
+   },
+   "0.8": {
+    "channels": [
+     5,
+     8,
+     18,
+     16,
+     19,
+     24,
+     44,
+     36,
+     56,
+     70,
+     59,
+     45
+    ],
+    "distinctChannels": 12,
+    "topShare": 17.5,
+    "entropyBits": 3.29
+   }
+  }
+ },
+ "rulesRandomAim": {
+  "rounds": 9019,
+  "theoreticalReturn": 0.7967,
+  "measuredReturnPerMarbleBet": 0.7879,
+  "hitRate": 22.73,
+  "multiplierShare": {
+   "2x": 31.13,
+   "4x": 29.27,
+   "6x": 19.58,
+   "8x": 11.85,
+   "10x": 8.16
+  },
+  "hitRateByMultiplier": {
+   "2x": 42.31,
+   "4x": 16.55,
+   "6x": 15.18,
+   "8x": 9.17,
+   "10x": 8.02
+  }
+ },
+ "rulesSkilledAim": {
+  "rounds": 3000,
+  "measuredReturnPerMarbleBet": 1.2093,
+  "hitRate": 30.7,
+  "note": "pull chosen from a 40-band landing table learned from 6,000 launches; pull within the band is random"
+ },
+ "sessions": {
+  "bet5": {
+   "sessions": 4000,
+   "meanLaunches": 295,
+   "medianLaunches": 256,
+   "p10": 144,
+   "p90": 500,
+   "reachedCap2000": 0,
+   "meanPeak": 337,
+   "medianPeak": 320,
+   "p90Peak": 400,
+   "maxPeak": 625,
+   "shareEverAbove600": 0.1
+  },
+  "bet10": {
+   "sessions": 4000,
+   "meanLaunches": 147,
+   "medianLaunches": 118,
+   "p10": 56,
+   "p90": 278,
+   "reachedCap2000": 0,
+   "meanPeak": 372,
+   "medianPeak": 340,
+   "p90Peak": 490,
+   "maxPeak": 1510,
+   "shareEverAbove600": 3.3
+  },
+  "bet25": {
+   "sessions": 4000,
+   "meanLaunches": 58,
+   "medianLaunches": 36,
+   "p10": 14,
+   "p90": 124,
+   "reachedCap2000": 0,
+   "meanPeak": 447,
+   "medianPeak": 375,
+   "p90Peak": 700,
+   "maxPeak": 2500,
+   "shareEverAbove600": 17.7
+  }
+ },
+ "runtimeSeconds": 76.7
+}
