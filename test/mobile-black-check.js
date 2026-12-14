@@ -2,7 +2,7 @@
 const path = require('path'), fs = require('fs');
 const pw = require('/opt/node-tools/node_modules/playwright-core');
 (async () => {
-  const file = process.argv[2] || path.resolve(__dirname, '../dist/marble-rush-v6.html');
+  const file = process.argv[2] || path.resolve(__dirname, '../dist/marble-rush-v7.html');
   const b = await pw.chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'].concat((process.env.EXTRA || '').split(' ').filter(Boolean)) });
   const out = {};
   for (const q of (process.env.QS || 'auto,high,medium,low').split(',')) {

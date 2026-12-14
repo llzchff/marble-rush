@@ -1,0 +1,284 @@
+{
+ "A_any_count": {
+  "pass": true,
+  "info": {
+   "b0": 5,
+   "b1": 7,
+   "bmax": 100,
+   "pending": 7,
+   "balance": 293
+  }
+ },
+ "B_topup": {
+  "pass": true,
+  "info": {
+   "added": 10,
+   "midPending": 17,
+   "big": 83,
+   "fullPending": 100,
+   "bet": 100,
+   "balance": 200,
+   "more": 0,
+   "bad": 0,
+   "inserting": 0,
+   "before": 7
+  }
+ },
+ "B_win_uses_topped_bet": {
+  "pass": true,
+  "info": {
+   "hit": false,
+   "win": 0,
+   "mult": 10,
+   "ch": 10,
+   "lit": [
+    0
+   ]
+  }
+ },
+ "C_next_round_base_bet": {
+  "pass": true,
+  "info": {
+   "bet": 7,
+   "bad": 0
+  }
+ },
+ "C_conservation_after": {
+  "pass": true,
+  "info": {
+   "balance": 200,
+   "total": 200,
+   "tray": 100,
+   "baskets": [
+    0,
+    100
+   ],
+   "owed": 0,
+   "full": 0,
+   "trayBodies": 68,
+   "dq": 0,
+   "cq": 32,
+   "pourFlights": 0,
+   "chuteFlights": 0,
+   "inserting": 0,
+   "trayMatches": true,
+   "ok": true,
+   "pour": null,
+   "swap": false,
+   "hop": false,
+   "forced": 0,
+   "pending": 0
+  }
+ },
+ "D_manual_quickadd_and_topup": {
+  "pass": true,
+  "info": {
+   "a": 5,
+   "a2": 3,
+   "p1": 8,
+   "t": 20,
+   "p2": 28,
+   "bet": 28,
+   "bad": 0
+  }
+ },
+ "D_after_round": {
+  "pass": true,
+  "info": {
+   "c3": {
+    "balance": 272,
+    "total": 272,
+    "tray": 72,
+    "baskets": [
+     0,
+     200
+    ],
+    "owed": 0,
+    "full": 0,
+    "trayBodies": 72,
+    "dq": 0,
+    "cq": 0,
+    "pourFlights": 0,
+    "chuteFlights": 0,
+    "inserting": 0,
+    "trayMatches": true,
+    "ok": true,
+    "pour": null,
+    "swap": false,
+    "hop": false,
+    "forced": 0,
+    "pending": 0
+   },
+   "bad": 0
+  }
+ },
+ "D_reload_returns_inserted": {
+  "pass": true,
+  "info": {
+   "pend": 9,
+   "bal": 263,
+   "after": 272
+  }
+ },
+ "E_practice_no_topup": {
+  "pass": true,
+  "info": {
+   "t": 0
+  }
+ },
+ "E_practice_balance": {
+  "pass": true,
+  "info": {
+   "balance": 300,
+   "total": 300,
+   "tray": 100,
+   "baskets": [
+    0,
+    200
+   ],
+   "owed": 0,
+   "full": 0,
+   "trayBodies": 100,
+   "dq": 0,
+   "cq": 0,
+   "pourFlights": 0,
+   "chuteFlights": 0,
+   "inserting": 0,
+   "trayMatches": true,
+   "ok": true,
+   "pour": null,
+   "swap": false,
+   "hop": false,
+   "forced": 0,
+   "pending": 0
+  }
+ },
+ "F_bonus_rounds": {
+  "pass": true,
+  "info": {
+   "won": 100,
+   "bonus": {
+    "left": 3,
+    "of": 3,
+    "bet": 10
+   },
+   "res": [
+    {
+     "b0": 440,
+     "afterStart": 440,
+     "lit": 12,
+     "topup": 0,
+     "win": 20,
+     "hit": true
+    },
+    {
+     "b0": 460,
+     "afterStart": 460,
+     "lit": 12,
+     "topup": 0,
+     "win": 20,
+     "hit": true
+    },
+    {
+     "b0": 480,
+     "afterStart": 480,
+     "lit": 12,
+     "topup": 0,
+     "win": 20,
+     "hit": true
+    }
+   ],
+   "bad": 0
+  }
+ },
+ "F_after_bonus_normal": {
+  "pass": true,
+  "info": {
+   "b": 500,
+   "now": 490
+  }
+ },
+ "G_machines": {
+  "pass": true,
+  "info": {
+   "r1": true,
+   "top": 50,
+   "tab": "3,6,12,20,50",
+   "r2": false,
+   "still": "thrill",
+   "r3": true,
+   "saved": "steady",
+   "reloaded": "steady",
+   "retext": 2
+  }
+ },
+ "machineReturns": {
+  "steady": 0.9208,
+  "standard": 0.94,
+  "thrill": 0.955
+ },
+ "H_daily": {
+  "pass": true,
+  "info": {
+   "ids": [
+    "rounds",
+    "hits",
+    "bigwin"
+   ],
+   "reward": 25,
+   "b0": 300,
+   "b1": 325,
+   "b2": 325,
+   "bad": 0,
+   "toasts": []
+  }
+ },
+ "challengeDays": [
+  "rounds+hits+bigwin",
+  "hits+won+bigwin",
+  "streak+soft+topup",
+  "won+bigwin+rounds"
+ ],
+ "H_daily_rotates": {
+  "pass": true,
+  "info": [
+   "rounds+hits+bigwin",
+   "hits+won+bigwin",
+   "streak+soft+topup",
+   "won+bigwin+rounds"
+  ]
+ },
+ "I_auto_10": {
+  "pass": true,
+  "info": {
+   "launched": 10,
+   "t": 71.5,
+   "maxP": 0.55,
+   "bad": 0
+  }
+ },
+ "I_auto_stop": {
+  "pass": true,
+  "info": {
+   "during": 1,
+   "after": 1
+  }
+ },
+ "J_fuzz": {
+  "pass": true,
+  "info": {
+   "rounds": 400,
+   "gameSeconds": 2926,
+   "tops": 6223,
+   "cancelledAtLaunch": 35,
+   "maxPending": 95,
+   "bonusRounds": 6,
+   "refills": 7,
+   "final": 350,
+   "total": 350,
+   "forced": 6,
+   "bad": 0
+  }
+ },
+ "failures": 0
+}

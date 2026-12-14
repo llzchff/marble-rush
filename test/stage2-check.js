@@ -7,7 +7,7 @@ let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('/opt/
 const exe = process.argv[2] || '/tmp/chromium';
 const out = path.join(__dirname, 'results'), shots = path.join(__dirname, '..', 'docs', 'screenshots');
 fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(shots, { recursive: true });
-const URL = 'file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v6.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v7.html');
 const fpsOver = (page, ms) => page.evaluate(ms => new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else r(+(n / ((performance.now() - t0) / 1000)).toFixed(1)); })(); }), ms);
 const log = [];
 const say = (...a) => { const t = a.join(' '); log.push(t); console.log(t); };

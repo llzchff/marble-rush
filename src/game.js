@@ -25,13 +25,14 @@
     get(k, d) { try { const v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
-  const settings = Object.assign({ sound: true, vibe: true, paySpeed: 1, autoSwap: true, script: 'simp', hand: 'right', insertMode: 'auto', look: 'classic' }, store.get('settings', {}));
+  const settings = Object.assign({ sound: true, vibe: true, paySpeed: 1, autoSwap: true, script: 'simp', hand: 'right', insertMode: 'auto', look: 'classic', machine: 'standard', autoPower: 0.5, autoCount: 20 }, store.get('settings', {}));
+  RULES.setMachine(settings.machine);   // v7: the chosen machine's multiplier table
 
   // =====================================================================
   //  AUDIO — everything synthesized with Web Audio, no files
   // =====================================================================
   // ---- Simplified / Traditional switch (stage 3): a character map for every character the game uses ----
-  const S2T = {"简": "簡", "与": "與", "两": "兩", "个": "個", "为": "為", "乐": "樂", "买": "買", "亏": "虧", "产": "產", "们": "們", "价": "價", "会": "會", "体": "體", "侧": "側", "储": "儲", "关": "關", "写": "寫", "决": "決", "准": "準", "动": "動", "励": "勵", "单": "單", "历": "歷", "压": "壓", "双": "雙", "发": "發", "变": "變", "后": "後", "图": "圖", "备": "備", "复": "復", "奖": "獎", "娱": "娛", "实": "實", "对": "對", "属": "屬", "带": "帶", "并": "並", "异": "異", "弃": "棄", "弹": "彈", "强": "強", "当": "當", "录": "錄", "戏": "戲", "战": "戰", "择": "擇", "拟": "擬", "换": "換", "据": "據", "数": "數", "无": "無", "时": "時", "机": "機", "条": "條", "来": "來", "标": "標", "没": "沒", "浅": "淺", "游": "遊", "滚": "滾", "满": "滿", "灯": "燈", "点": "點", "现": "現", "盘": "盤", "竖": "豎", "篮": "籃", "约": "約", "级": "級", "纪": "紀", "纯": "純", "线": "線", "组": "組", "细": "細", "终": "終", "结": "結", "统": "統", "继": "繼", "绩": "績", "续": "續", "综": "綜", "缩": "縮", "脑": "腦", "获": "獲", "虚": "虛", "补": "補", "装": "裝", "视": "視", "认": "認", "让": "讓", "记": "記", "论": "論", "说": "說", "请": "請", "调": "調", "购": "購", "费": "費", "赢": "贏", "转": "轉", "轮": "輪", "轻": "輕", "过": "過", "还": "還", "这": "這", "进": "進", "选": "選", "里": "裡", "钉": "釘", "钢": "鋼", "铜": "銅", "键": "鍵", "长": "長", "门": "門", "间": "間", "闸": "閘", "阵": "陣", "随": "隨", "顶": "頂", "预": "預", "颗": "顆", "飞": "飛", "验": "驗", "从": "從", "总": "總", "开": "開", "车": "車", "电": "電", "画": "畫", "兑": "兌", "于": "於", "经": "經", "风": "風", "显": "顯", "质": "質"};
+  const S2T = {"简": "簡", "与": "與", "两": "兩", "个": "個", "为": "為", "乐": "樂", "买": "買", "亏": "虧", "产": "產", "们": "們", "价": "價", "会": "會", "体": "體", "侧": "側", "储": "儲", "关": "關", "写": "寫", "决": "決", "准": "準", "动": "動", "励": "勵", "单": "單", "历": "歷", "压": "壓", "双": "雙", "发": "發", "变": "變", "后": "後", "图": "圖", "备": "備", "复": "復", "奖": "獎", "娱": "娛", "实": "實", "对": "對", "属": "屬", "带": "帶", "并": "並", "异": "異", "弃": "棄", "弹": "彈", "强": "強", "当": "當", "录": "錄", "戏": "戲", "战": "戰", "择": "擇", "拟": "擬", "换": "換", "据": "據", "数": "數", "无": "無", "时": "時", "机": "機", "条": "條", "来": "來", "标": "標", "没": "沒", "浅": "淺", "游": "遊", "滚": "滾", "满": "滿", "灯": "燈", "点": "點", "现": "現", "盘": "盤", "竖": "豎", "篮": "籃", "约": "約", "级": "級", "纪": "紀", "纯": "純", "线": "線", "组": "組", "细": "細", "终": "終", "结": "結", "统": "統", "继": "繼", "绩": "績", "续": "續", "综": "綜", "缩": "縮", "脑": "腦", "获": "獲", "虚": "虛", "补": "補", "装": "裝", "视": "視", "认": "認", "让": "讓", "记": "記", "论": "論", "说": "說", "请": "請", "调": "調", "购": "購", "费": "費", "赢": "贏", "转": "轉", "轮": "輪", "轻": "輕", "过": "過", "还": "還", "这": "這", "进": "進", "选": "選", "里": "裡", "钉": "釘", "钢": "鋼", "铜": "銅", "键": "鍵", "长": "長", "门": "門", "间": "間", "闸": "閘", "阵": "陣", "随": "隨", "顶": "頂", "预": "預", "颗": "顆", "飞": "飛", "验": "驗", "从": "從", "总": "總", "开": "開", "车": "車", "电": "電", "画": "畫", "兑": "兌", "于": "於", "经": "經", "风": "風", "显": "顯", "质": "質", "习": "習", "练": "練", "处": "處", "启": "啟", "暂": "暫", "浏": "瀏", "绘": "繪", "编": "編", "览": "覽", "计": "計", "设": "設", "译": "譯", "试": "試", "误": "誤", "败": "敗", "载": "載", "错": "錯", "闭": "閉", "闲": "閒", "报": "報", "稳": "穩", "挑": "挑", "务": "務", "剩": "剩", "满": "滿", "连": "連", "赢": "贏", "张": "張", "额": "額", "钮": "鈕", "达": "達", "单": "單", "币": "幣", "页": "頁"};
   const T2S = {}; for (const k in S2T) T2S[S2T[k]] = k;
   const convS = (str, map) => { if (typeof str !== 'string' || !str) return str; let o = ''; for (const ch of str) o += map[ch] || ch; return o; };
   const tr = str => settings.script === 'trad' ? convS(str, S2T) : str;
@@ -491,7 +492,7 @@
   const tray = [];
   const TRAY_G = 5 / 7 * CFG.gEarth * Math.sin(CFG.tiltDeg * Math.PI / 180);
   const T = { payDelay: 0, hop: false, hopT: 0, dq: 0, dqT: 0, cq: 0, cqT: 0, insT: 0, insert: 0, forced: 0, gate: 0, quiet: false, clicks: 0, motor: 0,
-              skip: false, swap: null, pour: null, flights: [], cupLooks: [], startQueued: false, needSwap: false, landed: 0 };
+              skip: false, swap: null, pour: null, flights: [], cupLooks: [], startQueued: false, needSwap: false, landed: 0, topWant: 0, topped: 0 };
   const randLook = () => (Math.random() * 4294967296) >>> 0;
   const lookOf = (bseed, slot) => ((bseed ^ Math.imul(slot + 1, 2654435761)) >>> 0);
   function trayLive() { let n = 0; for (const m of tray) if (!m.out && !m.ins) n++; return n; }
@@ -530,8 +531,8 @@
   // ---- refill: a basket is lifted, tipped into the loading cup, and its marbles roll into the tray
   function wantPour() {
     if (T.pour || T.swap || T.hop || T.payDelay > 0 || B.owed > 0) return 0;
-    if (G.phase !== 'idle' && !T.startQueued) return 0;
-    const need = settings.insertMode === 'manual' ? Math.max(RULES.minBet, 1) : S.bet;
+    if (G.phase !== 'idle' && !T.startQueued && !T.topWant) return 0;
+    const need = T.topWant > 0 ? T.topWant : settings.insertMode === 'manual' ? Math.max(RULES.minBet, 1) : S.bet;
     if (B.tray >= need) return 0;
     return Math.min(TRAY_FILL - B.tray, B.inBaskets());
   }
@@ -655,19 +656,57 @@
     for (let i = 0; i < n; i++) { live[i].ins = true; live[i].vx += 120; }
     T.insert = n; T.insertN = n; T.insT = 0;
   }
-  // manual insert: one marble per tap rolls from the tray into the slot; the round's bet is what went in
-  function insertOne() {
-    if (G.phase !== 'idle' || !POWER.on || G.practice || settings.practice) return false;
-    const have = S.pending || 0;
-    if (have >= maxBet()) { toast('已投入最大 ' + maxBet() + ' 颗', 1000); return false; }
-    const live = tray.filter(m => !m.out && !m.ins).sort((a, b) => b.x - a.x);
-    if (!live.length) { toast('从珠篮补珠中…', 1000); return false; }
-    S.balance -= 1; S.pending = have + 1; B.insert(1);
-    live[0].ins = true; live[0].vx += 120;
-    T.insert += 1; T.insertN = T.insert; T.insT = 0;
-    saveSession(); Audio.click(); vibe(6);
-    return true;
+  // ---- v7: putting marbles in. One queue for the 投珠 button, the quick-add menu and the cabinet's ＋ key.
+  // Marbles can go in while the machine is idle (manual insert mode) or after the multiplier is drawn
+  // (a top-up, as on the real machine), up to RULES.maxBet per round. Each one rolls from the tray into the slot.
+  function topUpOpen() {
+    if (!POWER.on || G.practice || settings.practice || G.bonusRound) return false;
+    if (G.phase === 'ready' || G.phase === 'pull') return true;
+    return G.phase === 'idle' && settings.insertMode === 'manual';
   }
+  // how many more marbles can still go into this round
+  function roundRoom() {
+    const inRound = (S.pending || 0) + T.topWant;
+    return Math.max(0, Math.min(RULES.maxBet - inRound, S.balance - T.topWant));
+  }
+  function serveTopUp() {
+    if (T.topWant <= 0) return;
+    const waitPh = G.phase === 'select' || G.phase === 'light' || G.phase === 'pull' || (G.phase === 'idle' && settings.insertMode === 'manual');
+    if (!(G.phase === 'ready' || (G.phase === 'idle' && settings.insertMode === 'manual'))) {
+      if (!waitPh) { toast('还没投进去的 ' + T.topWant + ' 颗已取消', 1300); T.topWant = 0; }
+      return;
+    }
+    const live = tray.filter(m => !m.out && !m.ins).sort((a, b) => b.x - a.x);
+    const k = Math.min(T.topWant, live.length, B.tray, Math.max(0, S.balance));
+    if (k <= 0) return;
+    for (let i = 0; i < k; i++) { live[i].ins = true; live[i].vx += 120 + i * 4; }
+    S.balance -= k; S.pending = (S.pending || 0) + k; B.insert(k);
+    T.topWant -= k; T.insert += k; T.insertN = T.insert; T.insT = 0;
+    if (G.phase === 'ready') { S.bet = S.pending; T.topped += k; }
+    saveSession();
+  }
+  function queueMarbles(n, quiet) {
+    if (!topUpOpen()) return 0;
+    const k = Math.min(n, roundRoom());
+    if (k <= 0) { if (!quiet) toast('本局最多 ' + Math.min(RULES.maxBet, (S.pending || 0) + S.balance) + ' 颗', 1000); return 0; }
+    T.topWant += k; serveTopUp();
+    Audio.click(); vibe(6);
+    return k;
+  }
+  // the quick-add menu and the ＋ key: before START (auto insert) this sets the bet; after the draw it tops up
+  function addMarbles(n) {
+    if (!POWER.on) return 0;
+    if (G.phase === 'idle' && (settings.insertMode !== 'manual' || settings.practice)) {
+      const nb = clamp(S.bet + n, RULES.minBet, maxBet());
+      if (nb === S.bet) { if (n > 0) toast('本局最多 ' + maxBet() + ' 颗', 900); return 0; }
+      const d = nb - S.bet; S.bet = nb; Audio.click(); vibe(6); return d;
+    }
+    if (G.phase === 'select' || G.phase === 'light') { toast('倍率抽出后就可以加注', 1000); return 0; }
+    if (G.bonusRound || G.practice) { toast(G.bonusRound ? '奖励局免费，不用加注' : '练习模式不用投珠', 1000); return 0; }
+    if (!topUpOpen()) { toast('钢珠发射后不能再加注', 1000); return 0; }
+    return queueMarbles(n);
+  }
+  function insertOne() { return queueMarbles(1) > 0; }
   // tap during a payout: the hopper runs at 16x; every marble still travels to where it goes
   function finishPour() {
     if (T.payDelay > 0) { T.payDelay = 0; startHopper(); }
@@ -695,7 +734,7 @@
     return { toBaskets, swaps };
   }
   // a new session: the old marbles are cleared away and the new basket arrives
-  function resetFlow() { T.cupLooks.length = 0; tray.length = 0; T.flights.length = 0; T.pour = T.swap = null; T.hop = false; T.payDelay = 0; T.dq = T.cq = 0; T.insert = 0; T.skip = false; T.startQueued = false; G.recycle = null; }
+  function resetFlow() { T.topWant = 0; autoStop(); T.cupLooks.length = 0; tray.length = 0; T.flights.length = 0; T.pour = T.swap = null; T.hop = false; T.payDelay = 0; T.dq = T.cq = 0; T.insert = 0; T.skip = false; T.startQueued = false; G.recycle = null; }
   // where each marble is, checked against the balance (used by the tests and the basket panel)
   function census() {
     const bodies = trayLive(), pf = pourFlights();
@@ -714,9 +753,11 @@
     clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), ms || 1600);
   }
   function maxBet() { return Math.max(RULES.minBet, Math.min(RULES.maxBet, Math.floor(S.balance / RULES.betStep) * RULES.betStep)); }
-  function changeBet(d) {
+  function betMin() { S.bet = RULES.minBet; Audio.click(); }
+  function changeBet(d, held) {
     if (G.phase !== 'idle') return;
-    const nb = clamp(S.bet + d * RULES.betStep, RULES.minBet, maxBet());
+    const step = held > 14 ? 5 : 1;   // v7: one at a time, then by fives while the key is held
+    const nb = clamp(S.bet + d * step * RULES.betStep, RULES.minBet, maxBet());
     if (nb !== S.bet) { S.bet = nb; Audio.click(); vibe(8); }
   }
 
@@ -748,19 +789,32 @@
     if (G.phase !== 'replay') return;
     Object.assign(machine.ball, G.rp.save); G.rp = null; G.litSet = new Set(); G.mult = 0; G.trail.length = 0; setPhase('idle');
   }
-  function pressStart() {
+  function pressStart(opt) {
     if (G.phase !== 'idle' || !POWER.on) return;
+    const autoIns = !!(opt && opt.auto) || !!AUTO.on;   // auto-launch always counts the bet out by itself
+    // v7 bonus: after a hit on the top multiplier, free rounds with every channel lit (nothing goes in)
+    if (S.bonus && S.bonus.left > 0 && !settings.practice) {
+      if (S.pending) { S.balance += S.pending; B.tray += S.pending; delete S.pending; T.topWant = 0; }
+      T.startQueued = false; G.practice = false; G.bonusRound = true; G.topped = 0;
+      Audio.click(); vibe([20, 40, 20]);
+      G.mult = RULES.bonus.mult; G.lit = []; for (let i = 0; i < RULES.channels; i++) G.lit.push(i);
+      G.litSet = new Set(); G.rouletteIdx = -1; G.rouletteSeq = null;
+      beginLight(); return;
+    }
+    G.bonusRound = false;
     if (S.balance < RULES.minBet && !settings.practice) { finishSession(); return; }
     S.bet = clamp(S.bet, RULES.minBet, maxBet());
     // the bet has to be sitting in the upper tray; if not, a basket is tipped into the cup first
     G.practice = !!settings.practice;   // practice: the machine runs a free round, no marbles go in or come out
-    if (!G.practice && settings.insertMode === 'manual') {
+    G.topped = 0; T.topped = 0;
+    if (!G.practice && settings.insertMode === 'manual' && !autoIns) {
       if ((S.pending || 0) < RULES.minBet) { toast('请先点按「投珠」投入至少 ' + RULES.minBet + ' 颗', 1500); return; }
       S.bet = S.pending;
     } else if (!G.practice) {
       if (S.pending) { S.balance += S.pending; B.tray += S.pending; delete S.pending; }
       if (trayLive() < S.bet) { if (!T.startQueued) toast('从珠篮补珠中…', 1200); T.startQueued = true; return; }
-      T.startQueued = false;
+      T.startQueued = false; T.topWant = 0;
+      S.baseBet = S.bet;   // the bet before any top-up: the next round starts from it again
       S.balance -= S.bet; S.pending = S.bet; B.insert(S.bet); saveSession();
       trayInsert(S.bet);
     }
@@ -798,6 +852,7 @@
       logRound({ bet: 0, mult: G.mult, win: 0, hit, ch, pull: +(G.lastPull || 0).toFixed(2), practice: 1 });
       setPhase('result'); return;
     }
+    if (G.bonusRound) return settleBonus(ch, hit);
     S.launches++;
     S.mstats = S.mstats || {}; const ms = S.mstats[G.mult] = S.mstats[G.mult] || [0, 0]; ms[0]++; if (hit) ms[1]++;
     delete S.pending;
@@ -822,10 +877,121 @@
     }
     if (S.balance > S.peak) S.peak = S.balance;
     S.history.push(S.balance);
-    logRound({ bet: S.bet, mult: G.mult, win: hit ? S.bet * G.mult : 0, hit, ch, pull: +(G.lastPull || 0).toFixed(2) });
+    logRound({ bet: S.bet, mult: G.mult, win: hit ? S.bet * G.mult : 0, hit, ch, pull: +(G.lastPull || 0).toFixed(2), machine: RULES.machine, topped: G.topped || 0 });
+    // v7: a hit on this machine's top multiplier earns free bonus rounds
+    if (hit && G.mult === RULES.topMult() && RULES.bonus.rounds > 0) {
+      S.bonus = { left: RULES.bonus.rounds, of: RULES.bonus.rounds, bet: S.bet };
+      setTimeout(() => toast('奖励局 ×' + RULES.bonus.rounds + '：全部槽亮灯，免费发射', 2200), 900);
+      vibe([60, 60, 60, 60, 200]);
+    }
+    challengeRound({ hit, mult: G.mult, win: hit ? S.bet * G.mult : 0, topped: G.topped || 0, pull: G.lastPull || 0 });
     saveSession();
     setPhase('result');
   }
+  function settleBonus(ch, hit) {
+    const bet = (S.bonus && S.bonus.bet) || RULES.minBet;
+    const win = hit ? bet * RULES.bonus.mult : 0;
+    G.resultChannel = ch; G.lastResult = hit; G.winAmount = win;
+    S.launches++;
+    if (hit) {
+      S.balance += win; S.hits++; if (win > S.largest) S.largest = win;
+      G.chanFlash[ch] = 1; G.flash = 1; Audio.win(RULES.bonus.mult); vibe([30, 40, 60]);
+      G.floaters.push({ x: (ch + 0.5) * machine.layout.channelWidth, y: CFG.dividerTop - 10, text: '奖励 +' + win, t: 0 });
+      B.pay(win); if (!T.hop) T.payDelay = Math.max(T.payDelay, 0.45);
+    } else Audio.lose();
+    S.bonus.left--; const done = S.bonus.of - S.bonus.left;
+    if (S.bonus.left <= 0) { delete S.bonus; setTimeout(() => toast('奖励局结束', 1400), 700); }
+    if (S.balance > S.peak) S.peak = S.balance;
+    S.history.push(S.balance);
+    logRound({ bet: 0, mult: RULES.bonus.mult, win, hit, ch, pull: +(G.lastPull || 0).toFixed(2), bonus: done, machine: RULES.machine });
+    challengeRound({ bonus: true, win });
+    saveSession(); setPhase('result');
+  }
+  // ---- v7: daily challenges. Three a day (same three all day, picked by the date); each pays its reward
+  // once, as marbles out of the hopper like a win. Practice rounds don't count; bonus rounds count only toward 'won'.
+  function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dailyState() {
+    let D = store.get('daily', null); const day = today();
+    if (!D || D.day !== day) { D = { day, prog: {}, done: {}, streak: 0 }; store.set('daily', D); }
+    D.list = RULES.challengesFor(day);
+    return D;
+  }
+  function challengeRound(r) {
+    if (G.practice) return;
+    const D = dailyState(), add = (id, n) => { D.prog[id] = (D.prog[id] || 0) + n; };
+    if (!r.bonus) {
+      add('rounds', 1);
+      if (r.hit) { add('hits', 1); D.streak = (D.streak || 0) + 1; } else D.streak = 0;
+      D.prog.streak = Math.max(D.prog.streak || 0, D.streak);
+      if (r.hit && r.mult >= 6) add('hit6', 1);
+      if (r.win >= 100) D.prog.bigwin = 1;
+      if (r.hit && r.topped > 0) add('topup', 1);
+      if (r.hit && r.pull > 0 && r.pull < 0.4) add('soft', 1);
+    }
+    if (r.win > 0) add('won', r.win);
+    for (const c of D.list) {
+      if (D.done[c.id] || (D.prog[c.id] || 0) < c.goal) continue;
+      D.done[c.id] = 1;
+      S.balance += c.reward; B.pay(c.reward); if (!T.hop) T.payDelay = Math.max(T.payDelay, 0.6);
+      if (S.balance > S.peak) S.peak = S.balance;
+      S.dailyPaid = (S.dailyPaid || 0) + c.reward;
+      setTimeout(() => { toast('每日挑战完成：' + c.text + '  +' + c.reward + ' 颗', 2400); Audio.win(4); vibe([40, 50, 40, 50, 120]); }, 1200);
+    }
+    store.set('daily', D); updateDailyBtn();
+  }
+  function updateDailyBtn() {
+    const el = document.getElementById('dailyMenuBtn'); if (!el) return;
+    const D = dailyState(); el.textContent = '每日挑战（' + D.list.filter(c => D.done[c.id]).length + '/3）';
+  }
+  function renderDaily() {
+    const D = dailyState(), el = document.getElementById('dailyList');
+    el.innerHTML = D.list.map(c => { const p = Math.min(c.goal, D.prog[c.id] || 0), done = !!D.done[c.id];
+      return `<div class="dc${done ? ' done' : ''}"><div class="dc-top"><span>${c.text}</span><b>${done ? '已完成' : '+' + c.reward + ' 颗'}</b></div><div class="dc-bar"><i style="width:${(p / c.goal * 100).toFixed(0)}%"></i></div><div class="dc-n">${p} / ${c.goal}</div></div>`; }).join('');
+  }
+
+  // ---- v7: auto-launch. Each round: START, wait for the draw, pull to the set power, release; until stopped
+  const AUTO = { on: false, left: 0, t: 0 };
+  function autoBegin() {
+    if (!POWER.on) { toast('请先开机', 1000); return; }
+    if (settings.insertMode === 'manual' && S.pending) { /* already inserted marbles become this round's bet */ S.bet = clamp(S.pending, RULES.minBet, maxBet()); }
+    AUTO.on = true; AUTO.left = settings.autoCount || 0; AUTO.t = 0; updateAutoBtn();
+    toast('自动发射：力度 ' + Math.round(settings.autoPower * 100) + '%' + (AUTO.left ? '，' + AUTO.left + ' 局' : '，直到停止'), 1600);
+  }
+  function autoStop(why) {
+    if (!AUTO.on) return;
+    AUTO.on = false; updateAutoBtn(); if (why) toast(why, 1500);
+  }
+  function updateAutoBtn() {
+    const b = document.getElementById('autoBtn'); if (!b) return;
+    b.classList.toggle('show', AUTO.on);
+    b.textContent = AUTO.on ? '停止自动' + (AUTO.left ? ' ' + AUTO.left : '') : '';
+  }
+  function autoStep(dt) {
+    if (!AUTO.on) return;
+    if (!POWER.on) return autoStop('自动发射已停止');
+    AUTO.t += dt;
+    if (G.phase === 'idle') {
+      if (AUTO.t < 0.5 || T.startQueued || T.pour) return;
+      const free = S.bonus && S.bonus.left > 0;
+      if (!free && !settings.practice && S.balance < Math.max(RULES.minBet, S.bet)) {
+        if (S.balance >= RULES.minBet) S.bet = clamp(S.balance, RULES.minBet, maxBet());
+        else return autoStop('弹珠不足，自动发射已停止');
+      }
+      AUTO.t = 0; pressStart({ auto: true });
+    } else if (G.phase === 'select' || G.phase === 'light') {
+      if (G.phaseT > 0.8 && G.phase === 'select') skipRoulette();
+    } else if (G.phase === 'ready') {
+      if (G.phaseT < 0.45 || G.recycle || T.topWant > 0 || G.pullPointer != null) return;
+      G.pullPointer = 'auto'; G.pull = 0; setPhase('pull'); Audio.tensionStart();
+    } else if (G.phase === 'pull' && G.pullPointer === 'auto') {
+      G.pull = Math.min(settings.autoPower, G.pull + dt * 2.2);
+      if (G.pull >= settings.autoPower && G.phaseT > 0.3) {
+        G.pullPointer = null; Audio.tensionStop(); launch();
+        if (G.phase === 'flight' && AUTO.left > 0) { AUTO.left--; updateAutoBtn(); if (AUTO.left === 0) { AUTO.on = false; AUTO.last = true; updateAutoBtn(); toast('自动发射：已完成设定局数', 1500); } }
+      }
+    }
+  }
+
   // last rounds, kept across sessions (stage 3: statistics for the last 10 / 50 / 100 rounds)
   function logRound(r) {
     const L = store.get('rounds', []); r.t = Date.now(); L.push(r); store.set('rounds', L.slice(-100));
@@ -853,7 +1019,9 @@
     G.recycle = { t: 0, dur: 1.05, x: machine.ball.x, y: machine.ball.y }; Audio.recycle();
     machine.loadBall();
     G.litSet = new Set(); G.mult = 0; G.resultChannel = -1; G.ballFade = 1;
-    if (S.balance < RULES.minBet) { setPhase('over'); toast('弹珠不足 5 颗，本局结束', 1800); return; }
+    const wasBonus = G.bonusRound; G.bonusRound = false;
+    if (S.balance < RULES.minBet && !(S.bonus && S.bonus.left > 0)) { setPhase('over'); toast('弹珠不足 5 颗，本局结束', 1800); return; }
+    if (!wasBonus && S.baseBet) { S.bet = S.baseBet; delete S.baseBet; }   // a top-up counts for one round only
     S.bet = clamp(S.bet, RULES.minBet, maxBet());
     setPhase('idle');
   }
@@ -861,7 +1029,8 @@
   // ---------------- results ----------------
   function finishSession() {
     if (G.phase === 'flight' || G.phase === 'pull') { toast('请等钢珠落定后再结算'); return; }
-    if (S.pending) { S.balance += S.pending; delete S.pending; }   // unlaunched bet is returned
+    autoStop(); T.topWant = 0;
+    if (S.pending) { S.balance += S.pending; B.tray += S.pending; delete S.pending; }   // unlaunched bet is returned
     const best = store.get('best', { peak: 0, final: 0 });
     const res = {
       date: Date.now(), start: S.start, final: S.balance, peak: S.peak, launches: S.launches, hits: S.hits,
@@ -1039,6 +1208,8 @@
     const a = b.getAttribute('data-act');
     if (a === 'close') hideAll();
     else if (a === 'rules' || a === 'history') openSheet(a);
+    else if (a === 'daily') { renderDaily(); openSheet('daily'); }
+    else if (a === 'autoplay') { if (AUTO.on) { hideAll(); autoStop('已停止自动发射'); return; } window.__autoSheet(); openSheet('autoplay'); }
     else if (a === 'finish') { hideAll(); if (S.launches === 0 && !S.pending) { toast('还没有发射过，先玩一局吧'); return; } finishSession(); }
     else if (a === 'power') { hideAll(); setPower(!POWER.on); }
     else if (a === 'replay') { hideAll(); startReplay(); }
@@ -1054,20 +1225,95 @@
   optSound.addEventListener('change', () => { settings.sound = optSound.checked; Audio.setEnabled(settings.sound); store.set('settings', settings); });
   optVibe.addEventListener('change', () => { settings.vibe = optVibe.checked; store.set('settings', settings); if (settings.vibe) vibe(20); });
 
-  // rules table
-  (function () {
+  // rules table (v7: the active machine's table, rebuilt when the machine changes)
+  function fillRulesTable() {
     const wsum = RULES.table.reduce((a, t) => a + t.weight, 0);
     const rows = RULES.table.map(t => `<tr><td>${t.mult}×</td><td>${(t.weight / wsum * 100).toFixed(0)}%</td><td>${t.lit} 个</td><td>${(t.mult * t.lit / 12 * 100).toFixed(1)}%</td></tr>`).join('');
-    const tbl = document.querySelector('.rt');
-    tbl.insertAdjacentHTML('beforeend', rows + `<tr><td colspan="3"><b>综合</b></td><td><b>${(RULES.theoreticalReturn() * 100).toFixed(1)}%</b></td></tr>`);
-  })();
+    document.getElementById('rulesRows').innerHTML = `<tr><td colspan="4" style="text-align:left"><b>${RULES.machines[RULES.machine].name}</b></td></tr>` + rows + `<tr><td colspan="3"><b>综合</b></td><td><b>${(RULES.theoreticalReturn() * 100).toFixed(1)}%</b></td></tr>`;
+  }
+  fillRulesTable();
+  updateDailyBtn();
+
+  // ---- v7: quick-add menu (side button 加珠). Before START in auto insert it sets the bet;
+  // in manual insert, and after the multiplier is drawn, each button puts that many marbles in.
+  const addBtn = document.getElementById('addBtn'), addPanel = document.getElementById('addPanel');
+  let addOpen = false;
+  function toggleAddPanel(v) { addOpen = v == null ? !addOpen : !!v; addPanel.classList.toggle('hidden', !addOpen); addBtn.classList.toggle('on', addOpen); Audio.click(); updateAddPanel(true); }
+  addBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Audio.init(); toggleAddPanel(); });
+  document.getElementById('apClose').addEventListener('click', () => toggleAddPanel(false));
+  document.getElementById('apMin').addEventListener('click', () => { if (G.phase === 'idle' && settings.insertMode !== 'manual') betMin(); });
+  addPanel.querySelectorAll('[data-add]').forEach(b => {
+    let hold = null; const stop = () => { clearInterval(hold); hold = null; };
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); Audio.init();
+      const v = b.dataset.add, n = v === 'max' ? 1000 : +v;
+      if (!addMarbles(n) || v === 'max' || v !== '1') return;
+      hold = setInterval(() => { if (!addMarbles(1)) stop(); }, 160);   // ＋1 held: keeps adding one by one
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, stop));
+  });
+  let apLast = '';
+  function updateAddPanel(force) {
+    const topping = G.phase === 'ready' || G.phase === 'pull' || G.phase === 'select' || G.phase === 'light';
+    const can = (G.phase === 'idle' && !(S.bonus && S.bonus.left > 0 && !settings.practice)) || (topUpOpen() && roundRoom() > 0);
+    addBtn.classList.toggle('hot', G.phase === 'ready' && topUpOpen() && roundRoom() > 0);
+    if (!addOpen && !force) return;
+    const manual = settings.insertMode === 'manual' && !settings.practice;
+    const bet = G.bonusRound ? 0 : (topping || manual) ? (S.pending || 0) : S.bet;
+    const room = G.phase === 'idle' && !manual ? maxBet() - S.bet : roundRoom();
+    const what = topping ? '本局已投入' : manual ? '已投入' : '本局投入';
+    const sub = G.bonusRound ? '奖励局不用投珠' : G.practice || (settings.practice && G.phase !== 'idle') ? '练习模式不用投珠'
+      : G.phase === 'select' || G.phase === 'light' ? '倍率抽出后可以加注'
+      : G.phase === 'flight' || G.phase === 'result' ? '这一局已发射'
+      : (T.topWant ? '正在投入 ' + T.topWant + ' 颗 · ' : '') + (room > 0 ? '还可以加 ' + room + ' 颗' : '已到本局上限');
+    const key = what + '|' + bet + '|' + sub + '|' + can + '|' + (G.phase === 'idle' && !manual);
+    if (key === apLast && !force) return; apLast = key;
+    document.getElementById('apWhat').textContent = what;
+    document.getElementById('apBet').textContent = bet;
+    document.getElementById('apRoom').textContent = sub;
+    addPanel.querySelectorAll('[data-add]').forEach(b => { b.disabled = !can || room <= 0; });
+    document.getElementById('apMin').style.display = G.phase === 'idle' && !manual ? '' : 'none';
+  }
+
+  let chooseMachine = null;
+  // ---- v7: choosing the machine (only while idle, with nothing inserted and no bonus rounds waiting)
+  function machineNote() {
+    const m = RULES.machines[RULES.machine];
+    document.getElementById('machineNote').textContent = m.desc + ' · 随机发射理论返还 ' + (RULES.theoreticalReturn() * 100).toFixed(1) + '%';
+  }
+  { const el = document.getElementById('optMachine');
+    const show = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === RULES.machine));
+    chooseMachine = id => {
+      if (!RULES.machines[id] || id === RULES.machine) return false;
+      if (G.phase !== 'idle' || S.pending || T.topWant || AUTO.on) { toast('请在空闲、没有投珠时换机台', 1400); return false; }
+      if (S.bonus && S.bonus.left > 0) { toast('先打完奖励局再换机台', 1400); return false; }
+      settings.machine = id; store.set('settings', settings); RULES.setMachine(settings.machine);
+      if (R3.retext) R3.retext(); fillRulesTable(); machineNote(); show(); Audio.power(true); vibe(15);
+      toast('已换成' + RULES.machines[RULES.machine].name, 1400); return true;
+    };
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) chooseMachine(b.dataset.v); });
+    show(); machineNote(); }
+
+  // ---- v7: auto-launch settings and the stop button
+  { const pw = document.getElementById('apow'), pv = document.getElementById('apowVal');
+    const showPw = () => { pw.value = Math.round(settings.autoPower * 100); pv.textContent = pw.value + '%'; };
+    pw.addEventListener('input', () => { settings.autoPower = clamp(+pw.value / 100, 0.08, 1); pv.textContent = pw.value + '%'; store.set('settings', settings); });
+    showPw();
+    const ac = document.getElementById('optAutoCount');
+    const showAc = () => ac.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (settings.autoCount || 0)));
+    ac.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.autoCount = +b.dataset.v; store.set('settings', settings); showAc(); Audio.click(); });
+    showAc();
+    document.getElementById('autoGo').addEventListener('click', () => { hideAll(); autoBegin(); });
+    document.getElementById('autoBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); autoStop('已停止自动发射'); });
+    window.__autoSheet = () => { showPw(); document.getElementById('autoBetNote').textContent = '每局投入 ' + S.bet + ' 颗（用 ＋ / － 或「加珠」先调好）' + (G.lastPull != null ? ' · 你上一次的力度是 ' + Math.round(G.lastPull * 100) + '%' : ''); };
+  }
 
   // =====================================================================
   //  INPUT — taps go to the 3D buttons by ray picking; a drag pulls the knob,
   //  or (started anywhere else) turns the view a little.
   // =====================================================================
   let repeatTimer = null;
-  function startRepeat(fn) { fn(); clearTimeout(repeatTimer); repeatTimer = setTimeout(function rep() { fn(); repeatTimer = setTimeout(rep, 70); }, 380); }
+  function startRepeat(fn) { let n = 0; fn(n++); clearTimeout(repeatTimer); repeatTimer = setTimeout(function rep() { fn(n++); repeatTimer = setTimeout(rep, n > 14 ? 90 : 70); }, 380); }
   function stopRepeat() { clearTimeout(repeatTimer); repeatTimer = null; }
   const pressed = {}, pressT = {};
   function tapBtn(n) { pressT[n] = G.t + 0.14; }
@@ -1108,8 +1354,15 @@
     if (a === 'sound') { tapBtn('sound'); setSound(!settings.sound); toast(settings.sound ? '音效：开' : '音效：关', 900); return true; }
     if (a === 'vibe') { tapBtn('vibe'); setVibe(!settings.vibe); toast(settings.vibe ? '震动：开' : '震动：关', 900); return true; }
     if (a === 'minus' || a === 'plus') {
+      if (a === 'plus' && G.phase === 'ready') { pressed[a] = 1; startRepeat(n => { if (!addMarbles(n > 14 ? 5 : 1)) stopRepeat(); }); return true; }
+      if (a === 'minus' && G.phase === 'ready' && !G.bonusRound && !G.practice) { tapBtn(a); toast('已投进去的弹珠不能取回', 1000); return true; }
       if (G.phase !== 'idle') { tapBtn(a); Audio.click(); return true; }
-      pressed[a] = 1; startRepeat(() => changeBet(a === 'plus' ? 1 : -1)); return true;
+      if (settings.insertMode === 'manual' && !settings.practice) {
+        if (a === 'plus') { pressed[a] = 1; startRepeat(n => { if (!addMarbles(n > 14 ? 5 : 1)) stopRepeat(); }); }
+        else { tapBtn(a); toast('已投进去的弹珠不能取回', 1000); }
+        return true;
+      }
+      pressed[a] = 1; startRepeat(n => changeBet(a === 'plus' ? 1 : -1, n)); return true;
     }
     if (a === 'bet') { if (G.phase === 'idle') { S.bet = S.bet === maxBet() ? RULES.minBet : maxBet(); Audio.click(); } return true; }
     if (a === 'start') {
@@ -1244,6 +1497,9 @@
     const ok = machine.release();
     if (!ok) { setPhase('ready'); toast('拉得太浅了，再往下拉一些', 1200); return; }
     Audio.release(G.pull); vibe(Math.round(20 + G.pull * 40));
+    if (T.topWant > 0) { toast('还没投进去的 ' + T.topWant + ' 颗已取消', 1300); T.topWant = 0; }
+    if (!G.practice && !G.bonusRound && S.pending) S.bet = S.pending;
+    G.topped = T.topped;
     G.lastPull = G.pull; store.set('lastPull', G.pull); G.trail.length = 0; G.rec = [];
     setPhase('flight');
   }
@@ -1257,7 +1513,9 @@
         e.preventDefault(); Audio.init();
         if (G.phase === 'ready' && !G.recycle && !spaceDown) { spaceDown = true; spaceT = 0; G.pull = 0; setPhase('pull'); G.pullPointer = 'kbd'; Audio.tensionStart(); }
       } else if (e.key === 'Enter') { Audio.init(); tapBtn('start'); pressStart(); }
-      else if (e.key === 'ArrowUp' || e.key === '+' || e.key === '=') { tapBtn('plus'); changeBet(1); }
+      else if (e.key === 'ArrowUp' || e.key === '+' || e.key === '=') { tapBtn('plus'); addMarbles(e.shiftKey ? 10 : 1); }
+      else if (e.key === 'PageUp') { tapBtn('plus'); addMarbles(10); }
+      else if (e.key === 'a' || e.key === 'A') { toggleAddPanel(); }
       else if (e.key === 'ArrowDown' || e.key === '-') { tapBtn('minus'); changeBet(-1); }
       else if (e.key === '0') R3.resetView();
     }
@@ -1376,8 +1634,9 @@
     if (G.recycle) { G.recycle.t += dt; if (G.recycle.t >= G.recycle.dur) G.recycle = null; }
     POWER.t += dt;
     trayStep(Math.min(dt, 1 / 30));
+    serveTopUp(); autoStep(dt);
     const np = wantPour(); if (np > 0) beginPour(np);
-    if (T.startQueued && G.phase === 'idle' && !T.pour && trayLive() >= S.bet) pressStart();
+    if (T.startQueued && G.phase === 'idle' && !T.pour && trayLive() >= S.bet) pressStart({ auto: true });
     if (bpOpen && (G.t - bpLast > 0.25)) { bpLast = G.t; updateBP(); }
   }
 
@@ -1385,10 +1644,11 @@
   //  RENDER — the 3D machine, then a thin 2D layer for words and the pull gauge
   // =====================================================================
   function caption() {
-    if (G.phase === 'idle') return '按「开始」抽取倍率';
+    if (G.phase === 'idle') return S.bonus && S.bonus.left > 0 && !settings.practice ? '奖励局：按「开始」免费发射（还有 ' + S.bonus.left + ' 局）' : AUTO.on ? '自动发射中' : '按「开始」抽取倍率';
+    if (G.bonusRound && (G.phase === 'ready' || G.phase === 'pull' || G.phase === 'light')) return '奖励局 ' + (S.bonus ? S.bonus.of - S.bonus.left + 1 : '') + ' · 全部槽亮灯 · 必得 ' + ((S.bonus && S.bonus.bet) || 0) * RULES.bonus.mult;
     if (G.phase === 'replay') return '慢动作重播 ¼× · 点按结束';
     if (G.phase === 'select' || G.phase === 'light') return '倍率抽取中…';
-    if (G.phase === 'ready' || G.phase === 'pull') return G.lit.length + ' 个槽亮灯 · 命中得 ' + S.bet * G.mult;
+    if (G.phase === 'ready' || G.phase === 'pull') { const b = G.practice ? S.bet : (S.pending || S.bet); return G.lit.length + ' 个槽亮灯 · 投入 ' + b + (T.topWant ? '（+' + T.topWant + '）' : '') + ' · 命中得 ' + b * G.mult; }
     if (G.phase === 'flight') return '钢珠飞行中';
     if (G.phase === 'result') return G.lastResult ? '命中！+' + G.winAmount : '未命中';
     return '';
@@ -1398,13 +1658,14 @@
   function render() {
     rs.S = S;
     rs.shownBalance = shownBalance();
-    rs.betShown = G.phase === 'idle' ? S.bet : (S.pending || S.bet);
+    rs.betShown = G.bonusRound ? ((S.bonus && S.bonus.bet) || 0) : G.phase === 'idle' && settings.insertMode !== 'manual' ? S.bet : (S.pending || (G.phase === 'idle' ? 0 : S.bet));
+    updateAddPanel();
     rs.caption = caption();
     const ch = S.balance - S.start;
     rs.statsText = [['总数 ' + S.balance, '#ffd36a'], ['满篮 ' + B.full(), '#e8e2ff'], ['本篮 ' + B.receiving().n + '/300', '#3ef2ff'], ['上皿 ' + B.tray, '#7dff8a'],
       B.owed > 0 ? ['出珠 ' + B.owed, '#ff9a3d'] : settings.practice ? ['练习模式', '#ff9a3d'] : ['盈亏 ' + fmtSigned(ch), ch >= 0 ? '#7dff8a' : '#ff6b8f']];
     for (const n of ['menu', 'sound', 'vibe', 'minus', 'plus', 'start']) rs.pressed[n] = !!pressed[n] || (pressT[n] || 0) > G.t;
-    rs.enabled.start = G.phase === 'idle'; rs.enabled.minus = rs.enabled.plus = G.phase === 'idle';
+    rs.enabled.start = G.phase === 'idle'; rs.enabled.minus = G.phase === 'idle'; rs.enabled.plus = G.phase === 'idle' || (topUpOpen() && roundRoom() > 0);
     rs.sound = settings.sound; rs.vibe = settings.vibe;
     rs.ballVisible = G.phase !== 'over';
     rs.marbles.baskets = B.baskets; rs.marbles.pour = T.pour; rs.marbles.swap = T.swap; rs.marbles.skipping = T.skip;
@@ -1452,6 +1713,7 @@
     if (G.phase === 'ready' && G.hint > 0.4 && !G.recycle) {
       c.save(); c.globalAlpha = Math.min(1, (G.hint - 0.4) * 3) * (0.75 + 0.25 * Math.sin(G.t * 4));
       hintAt('按住拉杆向下拉，松手发射', 600, '#3ef2ff'); c.restore();
+      if (topUpOpen() && roundRoom() > 0 && !AUTO.on) hintAt('还可以加注：点「加珠」或「＋」', 560, '#ffd36a');
     }
     // pull gauge beside the knob: how far the spring is compressed, and last pull
     if (G.phase === 'pull' || G.phase === 'ready') {
@@ -1530,6 +1792,7 @@
     advance(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { G.dt = 1 / 60; update(1 / 60); } return census(); },
     payTest(win) { S.balance += win; B.pay(win); T.payDelay = 0.01; },
     setLook(v) { settings.look = v; }, skipNow, quality: () => ({ pref: qualityPref, now: R3.quality }), insertOne, setInsertMode(v) { settings.insertMode = v; document.body.classList.toggle('manualins', v === 'manual'); },
+    addMarbles, roundRoom, topUpOpen, autoBegin, autoStop, AUTO, dailyState, challengeRound, chooseMachine: id => chooseMachine(id), settings, RULES, toggleAddPanel,
     launchWith(p) { if (G.phase === 'ready') { G.pull = p; launch(); } },
     knob() { return { rest: R3.knobRestScreen(), now: R3.knobScreen(), range: pullRangeFrom(R3.knobRestScreen().y), VH, SB } }
   };

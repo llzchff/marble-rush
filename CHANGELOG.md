@@ -1,3 +1,34 @@
+# Marble Rush v7 · 加注与新玩法 (2026-12-14)
+
+Built from v6 (v6 folder untouched). Physics, board, 3D cabinet, bank model and the v6 start-up red-line check are unchanged.
+
+## ① Bets of any count, top-ups after the draw, quick-add menu
+- Bet is any whole number from 5 to 100 (rules.js `betStep` 1, was 5; `maxBet` 100 per round, top-ups included). The cabinet ＋/－ keys move by 1; held, they move by 5 after about a second.
+- Top-up: after the multiplier is drawn and the channels light, the player can add marbles until the ball is launched, as on the real machine. Each added marble rolls from the tray through the insert slot. A win pays (everything inserted) × multiplier. Inserted marbles can't be taken back (－ says so). A top-up counts for that round only; the next round starts from the bet before the top-up.
+- If the tray runs short, a basket is tipped into the cup first. Marbles still waiting when the ball is launched are cancelled with a message, never lost.
+- Quick-add menu: side button 加珠 (glows when a top-up is possible) opens a panel with ＋1, ＋5, ＋10, ＋20, 加满, and 回到 5 颗. ＋1 held keeps adding one by one. Before START (auto insert) it sets the bet; in manual insert, and after the draw, each button puts that many marbles in. The 投珠 button (manual insert) also works for top-ups. Panel and button follow the left-hand setting; text goes through the 简/繁 switch (21 characters added to the map, incl. 练/习 that were missing in v6).
+- Keyboard: ↑ +1, Shift+↑ or PageUp +10, A opens the panel.
+- Caption shows 投入 N · 命中得 X live while topping up; a hint line says a top-up is still possible.
+
+## Odds (user decided 2026-12-14: keep, the player may come out ahead)
+- Standard machine, random aim, flat bet: 94.0%. Topping up to 100 only on 4×/6×/8× (return per marble 1.33/1.50/1.33), base bet 5 otherwise: 127.8% theory, +6.67 marbles per round on an average 24-marble bet.
+- Measured with the real physics (test/topup-strategy.js, 3,000 rounds, random pull 10-95%, results/topup-strategy-standard.json): 609 rounds topped up; return 150.1% (154.0% with bonus rounds); flat 5-marble bets in the same run 100.7%; 0 accounting errors. Big bets on a few multipliers make 3,000 rounds a noisy sample, so the theory figure (127.8%) is the better guide.
+- Other machines, same strategy (theory): 刺激机 188.4% (top up on 20×/50×); 稳健机 has no multiplier above 100%, so topping up doesn't help (92.1%).
+- Bonus rounds add about 0.17 marbles per marble bet on the standard machine (theory, flat bet).
+
+## New features (user said yes to all five, 2026-12-14)
+1. **Bonus rounds**: a hit on the machine's top multiplier gives 3 free rounds with all 12 channels lit; each pays the winning round's bet × 2 (rules.js `bonus`). Nothing is inserted, no top-ups. Saved across reloads.
+2. **Three machines** (菜单 > 机台, only while idle with nothing inserted): 稳健机 2/3/4/5/6× (6/3/3/2/2 lit, 92.1%), 标准机 (v6 table, 94.0%), 刺激机 3/6/12/20/50× (2/2/1/1/1 lit, 95.5%). The board lenses and printed 'N 槽' labels repaint at once; the rules table shows the active machine.
+3. **Daily challenges** (菜单 > 每日挑战): three a day from a pool of 8, same three all day, picked by the local date; rewards 25-50 marbles come out of the hopper like a win, once each. Practice rounds don't count.
+4. **Auto-launch** (菜单 > 自动发射): power 8-100% and 10/20/50/unlimited rounds; START, roulette, pull and release by itself; a red 停止自动 button stops it. Stops when marbles run out, on power-off, new game or finish.
+5. **Vibration**: already in v6 (wins, near misses, basket swaps, off switch and 轻/中/强 in the menu). Added patterns for bonus rounds, challenge rewards and each top-up marble. iPhone Safari has no vibration.
+
+## Tests
+- No headless browser in this session (browser download is blocked here), so nothing was drawn or screenshotted. New `test/harness.js` runs the real physics.js, rules.js, bank.js and game.js in Node with stand-ins for the page and the 3D renderer.
+- `test/v7-check.js`: 18 checks, all pass (results/v7-check.json): any-count bets; top-up 7 → 17 → 100 cap, win = 100 × mult; next round back to 7; manual insert quick-add 5+3 then +20 after the draw; reload returns inserted marbles; practice can't top up; bonus 3 rounds, all lit, +20 each, nothing inserted; machine switch blocked mid-round, saved across reload; daily reward paid once; auto-launch 10 rounds at exactly 55% then stops, stop button works; 400-round fuzz (random bets, 6,223 top-up marbles, machine and insert-mode switching, 6 bonus rounds) with the marble count checked every 0.05 s: 0 errors.
+- `test/bank-check.js` re-run: all pass, 20,000-op fuzz 0 violations.
+- Not re-run: the 12,000-launch physics simulation (physics unchanged) and the browser checks.
+
 # Marble Rush v6 · 写实街机版 — Stage 3
 
 ## Fix: black 3D view (14:20 UTC report; screenshot 14:31 UTC showed the Claude desktop app, wide artifact pane)

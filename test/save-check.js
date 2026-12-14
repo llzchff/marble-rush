@@ -1,5 +1,5 @@
 // v6 headless browser check (Chromium with SwiftShader software WebGL — NOT a real GPU or a real phone).
-// Loads dist/marble-rush-v6.html, drives the real UI code, measures frame rate per state,
+// Loads dist/marble-rush-v7.html, drives the real UI code, measures frame rate per state,
 // checks the v5 bug fixes, takes screenshots.
 // Usage: node test/browser-check.js [path-to-chromium] [outdir]
 const path = require('path'), fs = require('fs');
@@ -7,7 +7,7 @@ let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('/opt/
 const exe = process.argv[2] || undefined, out = process.argv[3] || path.join(__dirname, 'results');
 const shots = path.join(__dirname, '..', 'docs', 'screenshots');
 fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(shots, { recursive: true });
-const URL = 'file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v6.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v7.html');
 const VPS = [{ name: 'phone-small', w: 375, h: 667 }, { name: 'phone', w: 390, h: 844 }, { name: 'phone-large', w: 430, h: 932 }, { name: 'ipad', w: 820, h: 1180 }, { name: 'desktop', w: 1366, h: 768 }];
 const fpsOver = (page, ms) => page.evaluate(ms => new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else r(+(n / ((performance.now() - t0) / 1000)).toFixed(1)); })(); }), ms);
 

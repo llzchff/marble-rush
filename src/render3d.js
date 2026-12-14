@@ -141,7 +141,7 @@
     // ---------------- board print (baked into a texture: lacquer, pinstripes, contact shadows) ----------------
     const PXMM = 2.2, TW = Math.round(400 * PXMM), TH = Math.round(770 * PXMM);
     const bc = cnv(TW, TH), b = bc.getContext('2d'), rc = cnv(TW >> 1, TH >> 1), r = rc.getContext('2d');
-    (function paintBoard() {
+    function paintBoard() {
       const rnd = mulberry(1212), s = PXMM;
       const g = b.createRadialGradient(TW * 0.5, TH * 0.42, 40, TW * 0.5, TH * 0.5, TH * 0.65);
       g.addColorStop(0, '#3a1462'); g.addColorStop(0.55, '#24093f'); g.addColorStop(1, '#12051f');
@@ -177,7 +177,8 @@
       const wg = r.createLinearGradient(0, rc.height * 0.6, 0, rc.height); wg.addColorStop(0, 'rgba(140,140,140,0)'); wg.addColorStop(1, 'rgba(140,140,140,.35)');
       r.fillStyle = wg; r.fillRect(0, 0, rc.width, rc.height);
       r.strokeStyle = 'rgba(150,150,150,.12)'; r.lineWidth = 6; r.beginPath(); r.arc(rc.width / 2, rc.width / 2, rc.width / 2 - 14, Math.PI, 0); r.stroke();
-    })();
+    }
+    paintBoard();
     const boardTex = tex(bc), boardRough = tex(rc, false);
     const boardMat = new T3.MeshPhysicalMaterial({ map: boardTex, roughnessMap: boardRough, roughness: 1, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.15 });
     // board face: arch on top, square bottom; uv straight from board coords
@@ -309,6 +310,7 @@
     const HEAD_H = HEAD_T - HEAD_Y0;
     const hmm = (x, y) => [(x + CABW) / (2 * CABW) * 1024, (HEAD_T - y) / HEAD_H * 512];
     const retexters = [], headLabels = [];   // stage 3: fixed cabinet text is repainted when 简/繁 changes
+    retexters.push(() => { paintBoard(); boardTex.needsUpdate = true; });   // v7: the board's 'N 槽' labels follow the machine
     function paintHeadBg() {
       const g = hx.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#30104f'); g.addColorStop(1, '#1a0830');
       hx.fillStyle = g; hx.fillRect(0, 0, 1024, 512);
@@ -502,10 +504,14 @@
       const a = Math.PI * (1.15 + 0.7 * i / (RULES.table.length - 1));
       const x = 200 + Math.cos(a) * 92, y = 172 + Math.sin(a) * 92;
       const c = cnv(128, 128), x2 = c.getContext('2d');
-      const lg = x2.createRadialGradient(54, 50, 6, 64, 64, 64); lg.addColorStop(0, '#fff2c8'); lg.addColorStop(0.6, '#ffb02e'); lg.addColorStop(1, '#a8320c');
-      x2.fillStyle = lg; x2.fillRect(0, 0, 128, 128);
-      x2.fillStyle = '#3a1200'; x2.font = `900 50px ${FONT}`; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(RULES.table[i].mult + '×', 64, 66);
-      const t = tex(c);
+      // v7: painted from the active machine's table, repainted when the machine changes
+      const paintLens = () => {
+        const lg = x2.createRadialGradient(54, 50, 6, 64, 64, 64); lg.addColorStop(0, '#fff2c8'); lg.addColorStop(0.6, '#ffb02e'); lg.addColorStop(1, '#a8320c');
+        x2.fillStyle = lg; x2.fillRect(0, 0, 128, 128);
+        const lbl = RULES.table[i].mult + '×';
+        x2.fillStyle = '#3a1200'; x2.font = `900 ${lbl.length > 3 ? 40 : 50}px ${FONT}`; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(lbl, 64, 66); };
+      paintLens();
+      const t = tex(c); retexters.push(() => { paintLens(); t.needsUpdate = true; });
       const mat = new T3.MeshPhysicalMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.15, clearcoat: 1, color: 0x6a4a3a });
       const lens = new T3.Mesh(new T3.CircleGeometry(16.5, 40), mat); lens.position.set(BX(x), BY(y), 0.35); cab.add(lens);
       const ring = shadowy(new T3.Mesh(new T3.RingGeometry(16.5, 19.5, 40), M.gold), false); ring.position.set(BX(x), BY(y), 0.4); cab.add(ring);

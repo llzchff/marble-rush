@@ -6,7 +6,7 @@ const pw = require('/opt/node-tools/node_modules/playwright-core');
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.addInitScript(() => localStorage.clear());
-  await p.goto('file://' + path.resolve(__dirname, '../dist/marble-rush-v6.html')); await p.waitForTimeout(3000);
+  await p.goto('file://' + path.resolve(__dirname, '../dist/marble-rush-v7.html')); await p.waitForTimeout(3000);
   const R = {};
   R.skip = await p.evaluate(() => {
     const M = window.__marbleRush; for (let i = 0; i < 100 && (M.census().pour || M.census().pourFlights); i++) M.advance(0.1); M.advance(1);

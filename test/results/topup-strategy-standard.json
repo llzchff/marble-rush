@@ -1,0 +1,13 @@
+{
+ "machine": "standard",
+ "rounds": 3000,
+ "topped": 609,
+ "marblesBet": 70706,
+ "marblesWon": 106140,
+ "bonusWon": 2760,
+ "returnWithTopUp": 1.5402,
+ "returnWithTopUpNoBonus": 1.5011,
+ "flatBet5Return": 1.0073,
+ "accountingErrors": 0,
+ "ok": true
+}

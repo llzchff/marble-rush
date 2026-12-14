@@ -6,7 +6,7 @@ const path = require('path'), fs = require('fs');
 let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('/opt/node-tools/node_modules/playwright-core'); }
 const exe = process.argv[2] || '/tmp/chromium';
 const out = path.join(__dirname, 'results'), shots = path.join(__dirname, '..', 'docs', 'screenshots');
-const URL = 'file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v6.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'dist', 'marble-rush-v7.html');
 const fpsOver = (page, ms) => page.evaluate(ms => new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else r(+(n / ((performance.now() - t0) / 1000)).toFixed(2)); })(); }), ms);
 (async () => {
   const browser = await pw.chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
